@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PREMIS 프로젝트 소개</title>
+<meta name="claude:search" content="부동산 임대관리 MIS 프로젝트 PREMIS를 처음 보는 사람에게 한 장으로 소개하는 페이지. 임대·수납·회계·분석·결재 업무 영역 지도, 한 달 업무 흐름, NOI 변동 원인 분해 예시 차트, 역할, 기능 범위, 기술 구성, 일정과 진행 현황, 실무 확인 질문(지금 설계·궁금한 점·바뀌는 것)을 담았다. 짙은 초록 첫 화면에 흰 본문으로 된 프로젝트 소개서·원페이저.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1513);--ink:light-dark(#10201c,#e8efe9);--mute:light-dark(#55665f,#9fb2aa);--line:light-dark(#dfe7e3,#24332e);--soft:light-dark(#f2f7f4,#14211d);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--pos:light-dark(#00806c,#6fd3b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h2+p.lead{color:var(--mute);margin:0 0 24px;max-width:68ch}
+p{margin:0}
+a{color:inherit}
+.scroll{overflow-x:auto}
+
+/* 첫 화면 */
+.hero{background:var(--g);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.course{color:var(--lime);font-size:14px;margin-bottom:14px}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.02}
+.hero h1 small{display:block;font-size:clamp(16px,1.6vw,19px);font-weight:500;color:var(--lime);margin-top:10px;letter-spacing:0}
+.def{font-size:clamp(18px,2vw,22px);line-height:1.5;margin:22px 0 20px;font-weight:600}
+.def b{color:var(--lime);font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:#cfe3dc}
+.meta span b{color:#fff;font-weight:600}
+.wf{background:#fff;color:#10201c;border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+.wf h3{font-size:18px}
+.wf .sub{font-size:14px;color:#55665f;margin:4px 0 16px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.row .tr{position:relative;height:26px;background:#f2f7f4;border-radius:4px}
+.row .b{position:absolute;top:0;bottom:0;border-radius:4px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.row.tot .b{background:var(--g)}
+.row.neg .b{background:var(--coral)}.row.neg .v{color:#c2412f}
+.row.pos .b{background:#2bb39a}.row.pos .v{color:#00806c}
+.row.tot{font-weight:700}
+.wf .note{font-size:13px;color:#55665f;margin-top:12px;border-top:1px solid #dfe7e3;padding-top:10px}
+.click{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;margin-top:10px}
+.click span{background:#e6f5c8;color:#00463c;border-radius:20px;padding:3px 10px;font-weight:600}
+
+/* 섹션 링크 */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;color:var(--mute)}
+nav a:hover,nav a:focus-visible{background:var(--soft);color:var(--ink);outline:none}
+@media(max-width:900px){nav{position:static}}
+
+.mod{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid #dfe7e3;font-size:14px}
+.mod:first-child{border-top:0;padding-top:0}
+.mod b{font-size:15px}
+.mod span{color:#55665f}
+.mod i{font-style:normal;font-size:12px;font-weight:600;background:#e6f5c8;color:#00463c;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.common{margin-top:12px;background:#00463c;color:#fff;border-radius:8px;padding:10px 12px;font-size:14px}
+.common b{color:#e6f5c8;margin-right:6px}
+.noi{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.noi .wf{border:1px solid var(--line)}
+.noi .aside h3{font-size:17px;margin:18px 0 6px}
+.noi .aside h3:first-child{margin-top:0}
+.noi .aside p{font-size:15px;color:var(--mute)}
+@media(max-width:860px){.noi{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.mod{grid-template-columns:minmax(0,1fr) auto}.mod span{grid-column:1/-1;grid-row:2}}
+/* 개념 */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.box{background:var(--soft);border-radius:12px;padding:22px}
+.box h3{font-size:18px;margin-bottom:10px}
+.eq{font-size:clamp(18px,2.2vw,22px);font-weight:700;margin:6px 0 10px}
+.eq em{font-style:normal;color:var(--pos)}
+.eq i{font-style:normal;color:var(--coral)}
+.box ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.box li+li{margin-top:4px}
+.parties{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center;margin:8px 0 14px}
+.parties div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 6px;font-weight:600}
+.parties div small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.parties .arr{color:var(--mute);font-size:14px}
+.mgr{border:2px solid var(--g);border-radius:10px;padding:10px 12px;text-align:center;font-weight:600}
+:root[data-theme=dark] .mgr{border-color:#6fd3b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mgr{border-color:#6fd3b8}}
+
+/* 흐름 */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;counter-reset:s}
+.st{position:relative;padding:16px 14px 16px 0;border-top:3px solid var(--g)}
+:root[data-theme=dark] .st{border-color:#6fd3b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st{border-color:#6fd3b8}}
+.st .n{font-size:13px;color:var(--mute)}
+.st h3{font-size:17px;margin:4px 0 6px}
+.st p{font-size:14px;color:var(--mute)}
+.st .who{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;background:var(--soft);border-radius:6px;padding:2px 8px}
+.st.key h3{color:var(--coral)}
+.side{margin-top:18px;font-size:15px;color:var(--mute)}
+.side b{color:var(--ink)}
+
+/* 역할 */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 28px}
+.role{border-top:1px solid var(--line);padding:16px 0}
+.role h3{font-size:18px}
+.role h3 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:6px}
+.role p{font-size:15px;color:var(--mute);margin-top:6px}
+
+/* 범위 */
+.scope{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+.grp{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 16px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.grp b{font-weight:700}
+.grp span{color:var(--mute)}
+.grp .tag{font-size:13px;color:var(--ink);font-weight:600}
+.big{font-size:clamp(40px,5vw,56px);font-weight:700;line-height:1;color:var(--g)}
+:root[data-theme=dark] .big{color:#6fd3b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#6fd3b8}}
+.aside h3{font-size:17px;margin:20px 0 6px}
+.aside h3:first-child{margin-top:0}
+.aside p,.aside li{font-size:15px;color:var(--mute)}
+.aside ul{margin:0;padding-left:18px}
+
+/* 기술 */
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.tier{background:var(--soft);border-radius:12px;padding:16px}
+.tier .k{font-size:13px;color:var(--mute)}
+.tier h3{font-size:17px;margin:4px 0 8px}
+.tier p{font-size:14px;color:var(--mute)}
+.tier.sso{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--g);color:#fff}
+.tier.sso .k{color:var(--lime)}
+.tier.sso p{color:#d7e8e2}
+.ops{margin-top:14px;font-size:15px;color:var(--mute)}
+.ops b{color:var(--ink)}
+@media(max-width:760px){.arch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* 일정 */
+.tl{position:relative;height:114px;margin:10px 0 8px}
+.tl .ax{position:absolute;left:0;right:0;top:54px;height:6px;background:var(--line);border-radius:3px}
+.tl .done{position:absolute;left:0;top:54px;height:6px;background:var(--g);border-radius:3px}
+:root[data-theme=dark] .tl .done{background:#6fd3b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tl .done{background:#6fd3b8}}
+.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;white-space:nowrap}
+.mk::after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--mute);margin:6px auto 0}
+.mk.up{top:auto;bottom:0}
+.mk.up::after{display:none}
+.mk.up::before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--mute);margin:0 auto 6px}
+.mk b{display:block;font-weight:700;color:var(--ink)}
+.mk span{color:var(--mute)}
+.mk.now b{color:var(--coral)}
+.mk.now::after,.mk.now::before{border-color:var(--coral);background:var(--coral)}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 28px;margin-top:22px}
+.prog div{border-top:1px solid var(--line);padding:14px 0}
+.prog h3{font-size:16px;display:flex;gap:8px;align-items:center}
+.prog h3 i{font-style:normal;font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--soft);color:var(--mute)}
+.prog h3 i.ok{background:var(--g);color:#fff}
+.prog p{font-size:14px;color:var(--mute);margin-top:4px}
+
+/* 질문 */
+.ask{background:var(--lime);color:#10201c}
+:root[data-theme=dark] .ask{background:#1d2a14;color:#eef6e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ask{background:#1d2a14;color:#eef6e2}}
+.ask h2+p.lead{color:inherit;opacity:.78}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:0 32px;counter-reset:q}
+.qs li{counter-increment:q;display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px 6px;padding:16px 0;border-top:1px solid rgba(0,70,60,.22)}
+.qs li::before{content:counter(q);font-weight:700;font-size:18px;line-height:1.3;color:#00463c}
+:root[data-theme=dark] .qs li::before{color:#c6e79a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qs li::before{color:#c6e79a}}
+.qs .t{font-size:13px;opacity:.7}
+.qs b{display:block;font-size:17px;font-weight:700;line-height:1.35;margin:2px 0 4px}
+.qs dl{grid-column:2;margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px}
+.qs dt{font-weight:600;opacity:.7}
+.qs dd{margin:0}
+.later{margin-top:18px;font-size:14px;opacity:.75}
+footer{font-size:13px;color:var(--mute)}
+
+@media(max-width:860px){.hero .in,.scope{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.row{grid-template-columns:6.2em minmax(0,1fr) 4.6em;font-size:13px}.grp{grid-template-columns:minmax(0,1fr)}.mk{font-size:12px}}
+@page{size:A4;margin:10mm}
+@media print{
+  nav{display:none}
+  body{font-size:13px}
+  .band{padding:14px 18px}
+  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+  .hero h1{font-size:44px}
+  .def{font-size:16px;margin:14px 0}
+  h2{font-size:22px}
+  h2+p.lead{margin-bottom:12px}
+  .scope{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .noi{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .mod{break-inside:avoid}
+  .arch{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .st,.role,.grp,.tier,.qs li,.box,.prog div,.tl,.wf{break-inside:avoid}
+  h2{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div>
+      <p class="course">교보DTS 실전 SI 과정 · 최종 프로젝트 주제 ② 교보리얼코 MIS</p>
+      <h1>PREMIS<small>Predictive Real Estate MIS</small></h1>
+      <p class="def">PREMIS는 위탁받은 건물의 <b>임대차 계약부터 청구·수납·회계 마감·보고·결재까지</b> 한 시스템에서 처리하는 부동산 관리 MIS입니다. 여기에 쌓인 데이터로 <b>건물별 NOI 변동 원인과 다음 분기 전망</b>까지 보여 줍니다.</p>
+      <div class="meta">
+        <span>팀 <b>최우 수상 수상 팀</b></span>
+        <span>백종민(조장) · 김암 · 김주형 · 이관용</span>
+        <span>기간 <b>2026.12.9 ~ 2027.2.3</b></span>
+      </div>
+    </div>
+    <figure class="wf map" style="margin:0">
+      <h3>한 시스템에서 처리하는 업무 영역</h3>
+      <p class="sub">계약 → 청구 → 수납 → 마감 → 분석·보고 순서로 데이터가 이어집니다.</p>
+      <div id="mods"></div>
+      <p class="common"><b>공통</b> Keycloak SSO · 역할별 권한 · 레거시 이관과 정합성 검증 · 연락처·계좌 암호화</p>
+    </figure>
+  </div>
+</header>
+
+<nav aria-label="섹션"><div class="in scroll">
+  <a href="#idea">구조</a><a href="#flow">한 달 흐름</a><a href="#roles">사용자</a><a href="#noi">NOI 분석</a><a href="#scope">기능 범위</a><a href="#tech">기술 구성</a><a href="#plan">일정·진행</a><a href="#ask">확인하고 싶은 것</a>
+</div></nav>
+
+<section class="band" id="idea"><div class="in">
+  <h2>PREMIS는 소유주를 대신해 건물의 임대 장부를 관리합니다</h2>
+  <p class="lead">사용자는 건물 관리를 위탁받은 관리 회사(교보리얼코) 직원입니다. PREMIS에 쌓이는 매출·비용은 관리 회사가 아니라 건물(소유주)의 것입니다.</p>
+  <div class="two">
+    <div class="box">
+      <h3>건물 성과는 NOI로 봅니다</h3>
+      <p class="eq"><em>임대료·관리비</em> + <em>기타수입</em> − <i>운영비</i></p>
+      <ul>
+        <li>NOI(순영업소득): 건물이 한 달 동안 운영으로 남긴 돈</li>
+        <li>발생주의: 청구한 달에 수익으로 잡고, 입금 때 다시 잡지 않음</li>
+        <li>부가세 제외(공급가액), CAPEX 제외, 수선비는 운영비</li>
+        <li>연체는 NOI가 아니라 수납률로 따로 관리</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>누가 누구와 계약하나</h3>
+      <div class="parties">
+        <div>소유주<small>임대인</small></div>
+        <span class="arr">임대차 계약</span>
+        <div>임차인<small>입주 회사</small></div>
+      </div>
+      <p class="mgr">PREMIS에서 계약 등록·청구·수납·갱신을 소유주 대신 관리</p>
+      <ul style="margin-top:12px">
+        <li>사용자는 사내 직원뿐. 소유주·임차인은 데이터로만 등록</li>
+        <li>개발·검증은 합성 데이터로 진행</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="flow" style="background:var(--soft)"><div class="in">
+  <h2>각자 할 일을 하면 다음 단계로 자동으로 넘어갑니다</h2>
+  <p class="lead">PM이 계약을 넣으면 청구가 생기고, 회계가 돈을 맞추고 마감하면 분석과 보고서가 생기고, 경영진은 그걸 보고 승인합니다.</p>
+  <div class="flow" id="steps"></div>
+  <p class="side"><b>따로 도는 흐름</b> · 만기 예정 계약 → PM이 갱신 조건 상신 → 경영진 승인·반려 → 승인되면 같은 계약에 새 조건 버전 추가. <b>최초 1회</b> · 레거시 엑셀(계약대장·수납대장) 이관, 보증금 총액·미수 잔액·계약 건수가 맞을 때만 확정.</p>
+</div></section>
+
+<section class="band" id="roles"><div class="in">
+  <h2>사용자는 역할 4개, 메뉴는 모두에게 같습니다</h2>
+  <p class="lead">권한 없는 화면은 들어갈 때 막고, 처리 버튼과 API에 역할 제한을 겁니다. 로그인은 Keycloak SSO 한 번으로 MIS와 대시보드를 함께 씁니다.</p>
+  <div class="roles" id="rl"></div>
+</div></section>
+
+<section class="band" id="noi" style="background:var(--soft)"><div class="in">
+  <h2>쌓인 데이터로 NOI가 왜 변했는지까지 보여 줍니다</h2>
+  <p class="lead">일반적인 임대관리 기능 위에 더한 PREMIS의 차별점입니다. 월마감 때 계산하고, 결과는 월간 보고서와 대시보드로 이어집니다.</p>
+  <div class="noi">
+    <figure class="wf" style="margin:0">
+      <h3>한 건물의 NOI가 한 달 새 1,200만 원 줄었다면</h3>
+      <p class="sub">원인별로 나눠 보여 주고, 원인 합계는 총 증감과 항상 일치합니다.</p>
+      <div id="wf"></div>
+      <div class="click">원인을 누르면 <span>근거 계약</span><span>근거 전표</span>까지 열림</div>
+      <p class="note">예시 수치 (단위 만 원). 막대 축은 9,500만 원부터 그렸습니다.</p>
+    </figure>
+    <div class="aside">
+      <h3>변동 원인 분해</h3>
+      <p>전월 대비 차이를 공실 · 렌트프리 · 임대료 변동 · 기타수입 · 비용 항목별로 나눕니다. 비교할 전월이 없으면 비교 불가로 표시합니다.</p>
+      <h3>다음 분기 전망</h3>
+      <p>분기 안의 계약 만기일로 기간을 나누고, 다음 날부터 재계약 조건 또는 공실 조건을 적용해 두 시나리오를 비교합니다. 갱신 결재 때 경영진이 영향 확인에 씁니다.</p>
+      <h3>보고로 연결</h3>
+      <p>마감 확정 시 생성 시점 수치로 월간 보고서 PDF를 만들어 결재에 올리고, Superset 대시보드에서 NOI·공실률·수납률을 봅니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="scope"><div class="in">
+  <h2>1단계 필수 16개를 끝내는 것이 성공 기준입니다</h2>
+  <p class="lead">과정 주제 ②의 요구사항(경영 데이터 통합, 대시보드·리포팅, 업무 자동화, RBAC·SSO, 이관·정합성, 개인정보 암호화)을 모두 덮도록 나눴습니다.</p>
+  <div class="scope">
+    <div id="grp"></div>
+    <div class="aside">
+      <h3>2단계 선택 4개</h3>
+      <p>임차인 이탈 시뮬레이션 · GenAI 보고서 코멘트 초안(경영진이 검토 후 반영) · NOI 이상치 경보 · 연체 알림</p>
+      <h3>하지 않는 것</h3>
+      <ul>
+        <li>소유주·임차인 로그인, 전자계약</li>
+        <li>은행·가상계좌·ERP 연동, 세금계산서 발행</li>
+        <li>계약 중도 해지, 관리 위탁 계약·임대인 정산</li>
+        <li>메일·문자 알림, CAPEX 관리</li>
+      </ul>
+      <h3>정량 목표</h3>
+      <p>통합 테스트 이행률 95% · 동시 20명 p95 2초 · 월마감 배치 10분 이내</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="tech" style="background:var(--soft)"><div class="in">
+  <h2>Spring 기반 웹 + 배치, 분석은 Superset으로</h2>
+  <p class="lead">모노레포(backend · frontend · infra · data · perf · docs). 인프라는 설계 초안 단계라 확정 전입니다.</p>
+  <div class="arch">
+    <div class="tier sso"><span class="k">인증</span><h3>Keycloak (OIDC SSO)</h3><p>한 번 로그인으로 MIS와 Superset 사용 · 사번 = 사용자명 · 5회 실패 잠금</p></div>
+    <div class="tier"><span class="k">화면</span><h3>React + Vite</h3><p>SPA, 역할별 홈 위젯, 건물 스태킹 플랜</p></div>
+    <div class="tier"><span class="k">서버</span><h3>Spring Boot 4 · Java 21</h3><p>Security(Resource Server), JPA, 공통 응답 {success, data, message}</p></div>
+    <div class="tier"><span class="k">자동 처리</span><h3>Spring Batch</h3><p>매월 1일 청구 생성 · 매월 5일 월마감 계산 · 보고서 PDF</p></div>
+    <div class="tier"><span class="k">데이터</span><h3>PostgreSQL</h3><p>업무 app 36개 · 이관 staging 2개 · 분석 mart 뷰 4개, Flyway</p></div>
+  </div>
+  <p class="ops"><b>대시보드</b> Superset이 mart 뷰를 읽기 전용으로 조회 · <b>배포(초안)</b> GitHub Actions → ECR → Argo CD → AWS EKS, 파일은 S3 · <b>보안</b> 임차인 연락처·계좌 암호화, 역할별 원문·마스킹</p>
+</div></section>
+
+<section class="band" id="plan"><div class="in">
+  <h2>설계를 마치고 1단계 개발 중입니다</h2>
+  <p class="lead">12/16 설계 회의에서 문서 간 충돌 34건을 모두 결정해 산출물에 반영했습니다.</p>
+  <div class="scroll"><div class="tl" id="tl" style="min-width:640px"></div></div>
+  <div class="prog">
+    <div><h3>로그인 · SSO <i class="ok">병합</i></h3><p>Keycloak 토큰 검증·역할 변환, 내 정보 API와 사용자 동기화, 프론트 로그인 연결</p></div>
+    <div><h3>NOI 지표 <i class="ok">병합</i></h3><p>호실 수 기준 공실률, 건물별 월간·기간별 KPI, 전월 대비 NOI 증감</p></div>
+    <div><h3>설계 산출물 <i class="ok">반영</i></h3><p>수행계획서 · WBS · 요구사항 v1.4 · 시스템 구성도 초안 · DB · API 설계서</p></div>
+    <div><h3>다음 <i>진행 예정</i></h3><p>기준정보 → 권한 → 청구 자동 생성 → 월마감 순으로 칸반 카드 진행 (1단계 마감 1/7)</p></div>
+  </div>
+</div></section>
+
+<section class="band ask" id="ask"><div class="in">
+  <h2>실무 기준으로 확인받고 싶은 것</h2>
+  <p class="lead">실무 관행을 몰라 가정으로 설계한 부분 가운데, 답에 따라 범위나 테이블·로직이 바뀌는 것만 골랐습니다. 앞의 세 개는 MIS가 어디까지 맡는지에 대한 질문입니다.</p>
+  <ol class="qs" id="qs"></ol>
+  <p class="later">시간이 남으면: 일할 계산 기준(실제 일수 / 30일 고정), 부가세 원 미만 처리 단위</p>
+</div></section>
+
+<footer class="band"><div class="in">PREMIS · 최우 수상 수상 팀 · 1차 멘토링 2026.12.18 · 근거: 요구사항 정의서 v1.4, DB 설계서 v1.1, API 설계서 v1.1, 12/16 설계 회의 결정</div></footer>
+
+<script>
+{
+  const esc = s => String(s);
+  const mods = [
+    ["임대관리", "건물·호실 스태킹 플랜, 임차인, 임대차 계약, 만기·갱신", "PM"],
+    ["수납관리", "월 청구 자동 생성, 입금 자동·수동 매칭, 미수·수납률", "회계"],
+    ["회계", "전표 자동 분개, 운영비 업로드, 월마감 확정·취소", "회계"],
+    ["NOI 분석", "변동 원인 분해, 다음 분기 전망, 경영 대시보드", "경영진 · PM"],
+    ["결재·보고", "계약 갱신 결재, 월간 보고서 PDF, 알림함", "경영진"]
+  ];
+  document.getElementById("mods").innerHTML = mods.map(([n, d, w]) =>
+    `<div class="mod"><b>${n}</b><span>${d}</span><i>${w}</i></div>`).join("");
+
+  // NOI 원인 분해 예시 (만 원)
+  const wf = [
+    ["전월 NOI", 0, 12000, "tot", "12,000"],
+    ["공실", 11180, 12000, "neg", "−820"],
+    ["렌트프리", 10880, 11180, "neg", "−300"],
+    ["임대료 변동", 10880, 11030, "pos", "+150"],
+    ["운영비", 10800, 11030, "neg", "−230"],
+    ["이번 달 NOI", 0, 10800, "tot", "10,800"]
+  ];
+  const lo = 9500, hi = 12200, pct = x => Math.max(0, (x - lo) / (hi - lo) * 100);
+  document.getElementById("wf").innerHTML = wf.map(([l, a, b, c, v]) =>
+    `<div class="row ${c}"><span>${l}</span><div class="tr"><div class="b" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%"></div></div><span class="v">${v}</span></div>`).join("");
+
+  const steps = [
+    ["기준정보", "건물·호실, 임차인, 계약 등록. 건물은 층별 스태킹 플랜으로 봄", "PM", 0],
+    ["청구 자동 생성", "매월 1일 유효 계약으로 임대료·관리비 청구와 전표 생성", "배치", 0],
+    ["입금 매칭", "은행 입금 엑셀 업로드 → 오래된 청구부터 자동 배분, 남은 건 수동", "회계", 0],
+    ["운영비", "건물·월·항목별 엑셀 업로드 → 비용 전표", "회계", 0],
+    ["월마감", "매월 5일 NOI·공실률·원인 계산 → 회계가 확인 후 확정", "배치 → 회계", 1],
+    ["분석·전망", "NOI 변동 원인, 다음 분기 재계약·공실 시나리오, 대시보드", "경영진 · PM", 1],
+    ["보고·결재", "확정 시 월간 보고서 PDF 생성 → 경영진 승인·반려", "배치 → 경영진", 0]
+  ];
+  document.getElementById("steps").innerHTML = steps.map(([t, d, w, k], i) =>
+    `<div class="st${k ? " key" : ""}"><span class="n">${i + 1}단계</span><h3>${t}</h3><p>${d}</p><span class="who">${w}</span></div>`).join("");
+
+  const roles = [
+    ["PM", "임대 관리", "모든 건물의 기준정보·임차인·계약 등록, 만기 대응 상태 기록, 갱신·조건 변경 상신"],
+    ["회계 담당", "돈과 마감", "입금 반영·매칭·취소, 운영비 업로드, 월마감 재계산·확정·취소"],
+    ["경영진", "판단·승인", "NOI 분석·전망·대시보드 조회, 자기에게 온 갱신과 월간 보고서 승인·반려. 입력은 하지 않음"],
+    ["시스템 관리자", "운영", "사용자·역할 조회, 배치 수동 실행·이력, 레거시 이관. 계정 생성은 Keycloak에서"]
+  ];
+  document.getElementById("rl").innerHTML = roles.map(([n, s, d]) =>
+    `<div class="role"><h3>${n}<small>${s}</small></h3><p>${d}</p></div>`).join("");
+
+  const grp = [
+    ["기준정보·이관", "건물·호실·임차인·계약 등록, 레거시 이관과 정합성 검증", "2개"],
+    ["청구·수납·비용", "청구 자동 생성, 입금 자동·수동 매칭, 미수·수납률, 전표 자동 분개, 운영비 업로드", "5개"],
+    ["마감·분석", "월마감, NOI 변동 원인 분해, 다음 분기 전망, Superset 대시보드·역할별 홈", "4개"],
+    ["결재·보고", "계약 갱신 결재·재상신·알림함, 월간 보고서 PDF 생성·결재", "2개"],
+    ["보안·권한", "역할별 권한, Keycloak SSO, 연락처·계좌 암호화·HTTPS", "3개"]
+  ];
+  document.getElementById("grp").innerHTML =
+    `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><span class="big">16</span><span>개 필수 기능 (FR-01~16)</span></div>` +
+    grp.map(([n, d, c]) => `<div class="grp"><b>${n} <span class="tag">${c}</span></b><span>${d}</span></div>`).join("");
+
+  // 일정
+  const ms = [
+    ["2026-12-09", "착수", "12/9", 0],
+    ["2026-12-16", "설계 완료", "12/16", 1],
+    ["2026-12-18", "오늘 멘토링", "12/18", 0, 1],
+    ["2027-01-07", "1단계 완료", "1/7", 1],
+    ["2027-01-21", "2단계 완료", "1/21", 0],
+    ["2027-01-29", "통합 테스트", "1/29", 1],
+    ["2027-02-01", "제출", "2/1 11:00", 0],
+    ["2027-02-03", "발표", "2/3", 1]
+  ];
+  const d = s => { const [y, m, dd] = s.split("-").map(Number); return new Date(y, m - 1, dd).getTime(); };
+  const s0 = d(ms[0][0]), s1 = d(ms[ms.length - 1][0]);
+  const at = s => (d(s) - s0) / (s1 - s0) * 96 + 2;
+  document.getElementById("tl").innerHTML =
+    `<div class="ax"></div><div class="done" style="width:${at("2026-12-18")}%"></div>` +
+    ms.map(([s, l, t, up, now]) => `<div class="mk${up ? " up" : ""}${now ? " now" : ""}" style="left:${at(s)}%"><b>${l}</b><span>${t}</span></div>`).join("");
+
+  const qs = [
+    ["업무 범위 · 계약", "계약은 MIS 밖에서 끝나고 결과만 넘어오나요?",
+     "임차인과의 협의·체결은 시스템 밖에서 하고, PM이 체결된 계약을 MIS에 등록해 데이터로 관리. 계약서 스캔본은 선택 첨부, 전자계약은 범위 밖",
+     "실무에서도 계약은 MIS 밖에서 확정된 뒤 결과만 넘어오는지, MIS는 계약 데이터 관리만 하면 되는지",
+     "협의 중·가계약 같은 체결 전 단계를 관리할지, 계약 등록 화면과 상태값 범위"],
+    ["업무 범위 · 운영비", "운영비는 관리 회사가 직접 집행하나요?",
+     "회계 담당이 건물·월·항목별 운영비 엑셀을 올리면 비용 전표가 생기고 NOI에서 빠짐. 업체 발주·지급은 범위 밖",
+     "청소·경비·수선 같은 운영비를 관리 회사가 소유주 돈으로 직접 집행하는지, 소유주·임차인이 처리하고 결과만 받아 기록하는지",
+     "업로드 기록만으로 충분한지, 지출 요청·승인·지급 기록 기능이 필요한지, 운영비 데이터를 어느 시스템에서 받는지"],
+    ["업무 범위 · 전자결재", "MIS 안의 결재는 승인인가요, 변경 보고인가요?",
+     "결재는 두 가지. 계약 갱신·조건 변경(PM 상신 → 경영진 1명 승인 시 계약에 새 조건 반영, 그 전엔 기존 조건 유지)과 월간 보고서(마감 확정 시 자동 상신). 신규 계약은 결재 없이 저장",
+     "갱신 조건이 이미 MIS 밖에서 결정된 뒤라면 MIS 결재는 사실상 변경 보고인지, 사내 그룹웨어 결재가 따로 있는지, 신규 계약도 결재를 받는지",
+     "승인 전 반영 보류 흐름을 유지할지, 저장 즉시 반영하고 보고·알림만 보낼지, 결재 종류 추가·축소"],
+    ["입금 처리", "입금자를 가상계좌로 구분하나요?",
+     "입금자명은 회사명이 잘리거나 개인 이름으로 들어와 구분이 어려움. 그래서 임차인별 가상계좌번호를 데이터로 등록하고, 업로드한 은행 엑셀의 입금계좌로 자동 매칭하려 함. 은행 API 연동은 하지 않음",
+     "실무에서도 가상계좌로 입금자를 구분하는지, 가상계좌를 임차인별로 주는지 계약별로 주는지",
+     "가상계좌번호를 임차인 테이블에 둘지 계약 테이블에 둘지, 가상계좌가 없으면 입금자명 별칭 등록 방식으로 변경"],
+    ["입금 처리", "같은 입금을 두 번 올리면 어떻게 막나요?",
+     "엑셀의 은행 거래번호로 중복 등록을 막음",
+     "은행 거래내역 엑셀에 거래마다 고유한 거래번호가 실제로 나오는지",
+     "없으면 입금일시·금액·입금자명·잔액 조합으로 판단"]
+  ];
+  document.getElementById("qs").innerHTML = qs.map(([t, q, d, w, c]) =>
+    `<li><div><span class="t">${esc(t)}</span><b>${esc(q)}</b></div><dl><dt>지금 설계</dt><dd>${esc(d)}</dd><dt>궁금한 점</dt><dd>${esc(w)}</dd><dt>답에 따라</dt><dd>${esc(c)}</dd></dl></li>`).join("");
+}
+</script>
+</body>
+</html>

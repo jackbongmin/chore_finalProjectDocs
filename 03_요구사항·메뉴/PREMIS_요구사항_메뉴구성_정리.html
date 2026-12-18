@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREMIS 요구사항·메뉴 구성 정리</title>
+<style>
+  :root {
+    --ink: #1c2330; --sub: #5b6575; --line: #dfe4ec; --bg: #f5f7fa; --card: #fff;
+    --blue: #1f4fd1; --blue-soft: #eaf0fe; --green: #17845a; --green-soft: #e6f5ee;
+    --amber: #b26a00; --amber-soft: #fff3df; --red: #c23a3a; --red-soft: #fdecec;
+    --gray-soft: #eef1f5;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 15px; }
+  a { color: var(--blue); text-decoration: none; }
+
+  /* layout */
+  .layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+  nav.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: #111827; color: #cbd2dc; padding: 22px 16px; }
+  nav.side .brand { color: #fff; font-weight: 800; font-size: 18px; letter-spacing: .5px; }
+  nav.side .brand small { display: block; color: #8b95a5; font-weight: 400; font-size: 12px; letter-spacing: 0; margin-top: 2px; }
+  nav.side ol { list-style: none; padding: 0; margin: 22px 0 0; }
+  nav.side li a { display: block; color: #cbd2dc; padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+  nav.side li a:hover { background: #1f2937; color: #fff; }
+  nav.side li a.on { background: var(--blue); color: #fff; }
+  nav.side .meta { margin-top: 24px; font-size: 12px; color: #8b95a5; border-top: 1px solid #263041; padding-top: 14px; }
+  main { padding: 34px 44px 80px; max-width: 1180px; }
+
+  header.top h1 { margin: 0; font-size: 28px; letter-spacing: -.5px; }
+  header.top p { margin: 6px 0 0; color: var(--sub); font-size: 14px; }
+
+  section { margin-top: 46px; scroll-margin-top: 20px; }
+  h2 { font-size: 22px; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+  h2 .num { background: var(--blue); color: #fff; font-size: 14px; border-radius: 6px; padding: 2px 9px; }
+  h3 { font-size: 17px; margin: 28px 0 10px; }
+  h4 { font-size: 15px; margin: 18px 0 8px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lead { font-size: 17px; line-height: 1.7; }
+  .lead b { color: var(--blue); }
+  .muted { color: var(--sub); }
+  .small { font-size: 13px; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 6px 0 4px; font-size: 14px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--gray-soft); font-weight: 700; white-space: nowrap; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  td.c, th.c { text-align: center; }
+  .fid { font-family: Consolas, 'Malgun Gothic', monospace; font-size: 12.5px; color: var(--sub); white-space: nowrap; }
+  .fr { font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; margin: 2px 3px 2px 0; white-space: nowrap; }
+  .c-exec { background: #efe9ff; color: #5b34c7; }
+  .c-pm { background: var(--blue-soft); color: var(--blue); }
+  .c-acc { background: var(--green-soft); color: var(--green); }
+  .c-adm { background: var(--amber-soft); color: var(--amber); }
+  .c-sys { background: var(--gray-soft); color: var(--sub); }
+  .tag2 { background: var(--amber-soft); color: var(--amber); border: 1px solid #f1d4a4; font-size: 11.5px; padding: 0 6px; border-radius: 4px; font-weight: 700; margin-left: 4px; }
+  .new { background: var(--red-soft); color: var(--red); font-size: 11.5px; padding: 0 6px; border-radius: 4px; font-weight: 700; margin-left: 4px; }
+
+  .formula { font-family: Consolas, 'Malgun Gothic', monospace; background: #0f172a; color: #e2e8f0; padding: 12px 16px; border-radius: 8px; font-size: 15px; }
+  .formula b { color: #93c5fd; }
+
+  /* contract structure */
+  .parties { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; text-align: center; }
+  .party { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 14px 8px; }
+  .party b { display: block; font-size: 16px; }
+  .party span { font-size: 12.5px; color: var(--sub); }
+  .party.us { border-color: var(--blue); background: var(--blue-soft); }
+  .link { font-size: 12px; color: var(--sub); }
+  .link:before { content: ""; display: block; height: 2px; background: #b8c2d1; margin: 0 4px 6px; }
+
+  /* stepper */
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+  .step { flex: 1 1 120px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 8px; padding: 10px 10px 8px; font-size: 13px; position: relative; }
+  .step b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .step.key { border-top-color: var(--red); }
+
+  /* swimlane */
+  .lane td { font-size: 13px; }
+  .lane td.on { background: var(--blue-soft); }
+  .lane td.on.exec { background: #f3efff; }
+  .lane td.on.acc { background: var(--green-soft); }
+  .lane td.on.sys { background: var(--gray-soft); }
+  .lane td.on.adm { background: var(--amber-soft); }
+
+  ul.rules { margin: 0; padding-left: 20px; }
+  ul.rules li { margin: 4px 0; }
+
+  /* menu cards */
+  .menus { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .menu { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .menu .hd { background: #111827; color: #fff; padding: 10px 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .menu .hd span { font-weight: 400; font-size: 12px; color: #9aa4b2; }
+  .menu ul { list-style: none; margin: 0; padding: 6px 0; }
+  .menu li { padding: 8px 14px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .menu li:last-child { border-bottom: none; }
+  .menu li b { display: block; }
+  .menu li small { color: var(--sub); font-size: 12.5px; display: block; line-height: 1.45; }
+  .topbar-demo { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 14px; }
+  .topbar-demo .r { display: flex; gap: 16px; align-items: center; color: var(--sub); }
+  .bell { position: relative; display: inline-block; width: 18px; height: 18px; border: 2px solid var(--sub); border-radius: 9px 9px 3px 3px; }
+  .bell i { position: absolute; top: -8px; right: -10px; background: var(--red); color: #fff; font-style: normal; font-size: 10px; border-radius: 9px; padding: 0 5px; line-height: 15px; }
+
+  .pp { display:inline-block; padding:1px 9px; border-radius:5px; font-size:12.5px; font-weight:700; }
+  .pp.p { background: var(--blue); color:#fff; }
+  .pp.v { background: var(--blue-soft); color: var(--blue); }
+  .pp.u { background: var(--amber-soft); color: var(--amber); }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--green); vertical-align: -1px; }
+  .dash { color: #b5bcc7; }
+
+  /* screen flow lanes */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .flow .col { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .flow .col h5 { margin: 0 0 10px; font-size: 14px; }
+  .node { border: 1px solid #c9d2df; border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; font-size: 13px; background: #fbfcfe; }
+  .node.batch { border-style: dashed; background: var(--gray-soft); border-radius: 20px; text-align: center; }
+  .node.key { border-color: var(--blue); background: var(--blue-soft); }
+  .arrow { text-align: center; color: var(--sub); font-size: 12px; margin: -2px 0 4px; }
+  .flowlinks { margin-top: 12px; }
+  .flowlinks li { margin: 3px 0; font-size: 14px; }
+
+  /* details */
+  details.scr { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; }
+  details.scr > summary { cursor: pointer; list-style: none; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  details.scr > summary::-webkit-details-marker { display: none; }
+  details.scr > summary:before { content: "+"; display: inline-block; width: 20px; height: 20px; border-radius: 5px; background: var(--gray-soft); text-align: center; line-height: 20px; font-weight: 700; color: var(--sub); }
+  details.scr[open] > summary:before { content: "−"; background: var(--blue); color: #fff; }
+  details.scr > summary b { font-size: 15px; }
+  details.scr .body { padding: 2px 20px 16px 46px; border-top: 1px solid var(--line); }
+  details.scr .body dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; margin: 12px 0 0; }
+  details.scr .body dt { font-weight: 700; color: var(--sub); font-size: 13px; padding-top: 1px; }
+  details.scr .body dd { margin: 0; font-size: 14px; }
+  details.scr .body dd ul { margin: 0; padding-left: 18px; }
+  .grp { margin-top: 26px; font-size: 13px; font-weight: 800; color: var(--sub); letter-spacing: 1px; }
+  .ctl { display: flex; gap: 8px; margin: 6px 0 4px; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* stacking plan */
+  .sp { display: grid; grid-template-columns: 1fr 290px; gap: 14px; margin-top: 12px; }
+  .sp-bld { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .sp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; flex-wrap: wrap; gap: 6px; }
+  .legend span { margin-left: 10px; font-size: 12.5px; color: var(--sub); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  .floor { display: flex; align-items: stretch; margin-bottom: 4px; }
+  .floor .fl { width: 38px; font-size: 12px; color: var(--sub); display: flex; align-items: center; }
+  .floor .rooms { flex: 1; display: flex; gap: 4px; }
+  .room { border-radius: 5px; padding: 7px 8px; font-size: 12px; cursor: pointer; border: 2px solid transparent; min-height: 46px; line-height: 1.3; overflow: hidden; }
+  .room b { display: block; font-size: 12.5px; }
+  .room.leased { background: #dbe7ff; color: #173e9e; }
+  .room.vacant { background: #fff; border: 2px dashed #b8c2d1; color: var(--sub); }
+  .room.expiring { background: #ffe3b8; color: #7a4a00; }
+  .room.sel { border-color: #111827; }
+  .sp-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-size: 13.5px; }
+  .sp-panel h5 { margin: 0 0 8px; font-size: 15px; }
+  .sp-panel .row { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 5px 0; gap: 10px; }
+  .sp-panel .row span:first-child { color: var(--sub); white-space: nowrap; }
+  .sp-panel .row span:last-child { text-align: right; }
+  .sp-panel .act { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .sp-panel .act span { background: var(--blue); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12.5px; }
+  .sp-panel .act span.g { background: var(--gray-soft); color: var(--ink); }
+  .callout { background: var(--blue-soft); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 6px; font-size: 14px; margin: 10px 0; }
+  .callout.warn { background: var(--amber-soft); border-left-color: var(--amber); }
+
+  .vote td:last-child { white-space: nowrap; }
+
+  /* roles */
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .role { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; border-top: 4px solid var(--line); }
+  .role.r-pm { border-top-color: var(--blue); }
+  .role.r-acc { border-top-color: var(--green); }
+  .role.r-exec { border-top-color: #5b34c7; }
+  .role.r-adm { border-top-color: var(--amber); }
+  .role .rh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .role .rh b { font-size: 16px; }
+  .role .rh small { color: var(--sub); }
+  .role .one { margin: 8px 0 10px; color: var(--sub); font-style: italic; }
+  .todo { font-size: 13.5px; }
+  .todo td:first-child { white-space: nowrap; color: var(--sub); }
+  .todo td:last-child { white-space: nowrap; font-size: 12.5px; color: var(--sub); }
+  .no { color: var(--red); font-weight: 700; }
+  .ok { color: var(--green); font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.side { position: static; height: auto; }
+    main { padding: 24px 16px; }
+    .grid2, .grid3, .flow, .sp, .roles { grid-template-columns: 1fr; }
+    .parties { grid-template-columns: 1fr; gap: 6px; }
+  }
+  @media print {
+    .layout { display: block; }
+    nav.side, .ctl { display: none; }
+    body { background: #fff; }
+    main { padding: 0; max-width: none; }
+    details.scr { break-inside: avoid; }
+    section { break-before: page; }
+    section:first-of-type { break-before: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="side">
+  <div class="brand">PREMIS<small>요구사항·메뉴 구성 정리</small></div>
+  <ol id="toc">
+    <li><a href="#s1">1. 시스템 개요</a></li>
+    <li><a href="#s1b">2. 역할별로 하는 일</a></li>
+    <li><a href="#s2">3. 한 달 업무 흐름</a></li>
+    <li><a href="#s3">4. 1단계 필수 기능</a></li>
+    <li><a href="#s4">5. 메뉴 구성</a></li>
+    <li><a href="#s5">6. 화면 흐름</a></li>
+    <li><a href="#s6">7. 화면별 기능 상세</a></li>
+    <li><a href="#s7">8. 회의에서 정할 것</a></li>
+  </ol>
+  <div class="meta">2026-12-14 · 팀 공유용<br>기준: D-03 요구사항 정의서 v1.1 (2026-12-11)<br>시트와 다르면 시트가 원본</div>
+</nav>
+
+<main>
+<header class="top">
+  <h1>PREMIS 요구사항·메뉴 구성 정리</h1>
+  <p>Predictive Real Estate MIS · 교보리얼코 MIS 통합구축 (주제 ②)</p>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="num">1</span>PREMIS는 무엇을 하는 시스템인가</h2>
+  <div class="card lead">
+    교보리얼코 직원이 위탁받은 건물의 <b>임대·수납·비용 데이터를 한곳에서 관리</b>하고,
+    이 데이터로 <b>건물별 NOI가 왜 변했는지 분해</b>하고 <b>다음 분기를 전망</b>하며,
+    <b>보고·결재까지 자동화</b>하는 내부 MIS.
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h4 style="margin-top:0">NOI 계산</h4>
+      <div class="formula"><b>NOI</b> = 임대수입 + 기타수입 − 운영비</div>
+      <ul class="rules small" style="margin-top:10px">
+        <li>임대수입 = 임대료 수익 + 관리비 수익 (발생주의)</li>
+        <li>기타수입은 1단계에서 0 처리</li>
+        <li>연체는 NOI가 아니라 수납률로 관리</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">사용자 (역할 4개, 확정)</h4>
+      <p style="margin:0 0 8px">
+        <span class="chip c-exec">경영진</span><span class="chip c-pm">PM (담당 건물만)</span><span class="chip c-acc">회계 담당</span><span class="chip c-adm">시스템 관리자</span><span class="chip c-sys">스케줄러 (자동)</span>
+      </p>
+      <p class="small muted" style="margin:0">소유주(임대인)와 임차인은 로그인하지 않음. 임차인은 시스템에 <b>데이터로만</b> 등록됨.</p>
+    </div>
+  </div>
+
+  <h3>계약 구조</h3>
+  <div class="card">
+    <div class="parties">
+      <div class="party"><b>소유주</b><span>임대인 · 리츠·펀드·보험사</span></div>
+      <div class="link">위탁관리 계약<br><span class="muted">(범위 밖)</span></div>
+      <div class="party us"><b>교보리얼코</b><span>PM · 우리 시스템 사용자</span></div>
+      <div class="link">대신 관리<br>등록·청구·수납·갱신</div>
+      <div class="party"><b>임차인</b><span>상가·사무실 회사</span></div>
+    </div>
+    <p class="small" style="margin:14px 0 0">시스템의 <b>"계약"(F-14)</b>은 <b>소유주(임대인) ↔ 임차인의 임대차 계약</b>. 전표의 "임대수익"과 NOI는 리얼코의 수익이 아니라 <b>건물(소유주)의 수익</b>이고, 리얼코가 소유주 대신 장부를 정리하는 것.</p>
+  </div>
+</section>
+
+<!-- 역할별 -->
+<section id="s1b">
+  <h2><span class="num">2</span>역할별로 MIS에서 하는 일</h2>
+  <p class="muted">PREMIS는 각자 자기 일을 하면 그 결과가 다음 사람에게 자동으로 넘어가는 구조. PM이 계약을 넣으면 청구가 생기고, 회계 담당이 돈을 맞추고 마감하면 분석과 보고서가 생기고, 경영진은 그걸 보고 판단한다.</p>
+
+  <div class="roles">
+    <div class="role r-pm">
+      <div class="rh"><span class="chip c-pm">PM</span><b>건물을 맡아 임대를 관리하는 사람</b><small>담당 건물만</small></div>
+      <p class="one">"내 건물에 누가 들어와 있고, 돈은 잘 들어오고, 곧 나갈 사람은 누구지?"</p>
+      <table class="todo">
+        <tr><th>언제</th><th>MIS에서 하는 일</th><th>화면</th></tr>
+        <tr><td>수시</td><td>스태킹 플랜으로 담당 건물의 공실·만기 예정 확인</td><td>건물·호실</td></tr>
+        <tr><td>새 입주 때</td><td>임차인 등록 → 계약 등록 (관리비 항목별 금액, 납부일 포함). 다음 달부터 청구가 자동으로 나감</td><td>임차인, 계약</td></tr>
+        <tr><td>수시</td><td>임차인 연락처·계좌 변경 반영</td><td>임차인</td></tr>
+        <tr><td>매주</td><td>담당 건물 미수 확인 → 임차인에게 연락 (연락은 시스템 밖)</td><td>미수·수납률</td></tr>
+        <tr><td>매달 마감 후</td><td>담당 건물 NOI가 왜 변했는지 확인 (경영진 질문에 답할 근거)</td><td>변동 원인 분석</td></tr>
+        <tr><td>분기마다</td><td>만기 예정 계약 확인 → 임차인과 조건 협의 (시스템 밖) → <b>갱신 상신</b> → 결과 알림 → 반려되면 고쳐서 재상신</td><td>계약 [만기 예정], 결재함</td></tr>
+      </table>
+    </div>
+
+    <div class="role r-acc">
+      <div class="rh"><span class="chip c-acc">회계 담당</span><b>돈을 맞추고 달을 마감하는 사람</b><small>전체 건물</small></div>
+      <p class="one">"청구한 돈이 제대로 들어왔고, 이번 달 장부가 맞나?"</p>
+      <table class="todo">
+        <tr><th>언제</th><th>MIS에서 하는 일</th><th>화면</th></tr>
+        <tr><td>매달 1일 이후</td><td>자동 생성된 청구가 제대로 나갔는지 확인</td><td>청구 내역</td></tr>
+        <tr><td>입금 들어올 때</td><td>은행 입금 엑셀 업로드 → 자동 매칭 확인 → 미매칭 건 수동 연결·부분 수납 → 잘못 연결한 건 취소</td><td>입금 처리</td></tr>
+        <tr><td>월말</td><td>건물별 운영비 엑셀 업로드 → 비용 전표 생성·합계 대조</td><td>운영비 업로드</td></tr>
+        <tr><td>월마감</td><td>NOI·공실률 계산 결과 확인 → <b>마감 확정</b> (확정하면 월간 보고서가 자동으로 결재에 올라감). 틀렸으면 취소 후 수정</td><td>월마감</td></tr>
+        <tr><td>수시</td><td>전표 조회로 장부 확인, 미수 현황 확인</td><td>전표 조회, 미수·수납률</td></tr>
+      </table>
+      <p class="small muted" style="margin:8px 0 0">결재를 올리거나 처리하지 않음. 보고서는 마감 확정하면 시스템이 대신 올림.</p>
+    </div>
+
+    <div class="role r-exec">
+      <div class="rh"><span class="chip c-exec">경영진</span><b>숫자를 보고 판단·승인하는 사람</b><small>전체 건물</small></div>
+      <p class="one">"이번 달 왜 수익이 줄었고, 다음 분기는 어떻게 되며, 이 조건으로 재계약해도 되나?"</p>
+      <table class="todo">
+        <tr><th>언제</th><th>MIS에서 하는 일</th><th>화면</th></tr>
+        <tr><td>로그인하면</td><td>결재 대기 건수, 최근 월 NOI 확인</td><td>홈</td></tr>
+        <tr><td>갱신 상신이 오면</td><td>PM이 올린 갱신 조건을 보고 <b>승인 / 반려</b> (전망 화면에서 영향 확인)</td><td>결재함, 다음 분기 전망</td></tr>
+        <tr><td>매달 마감 후</td><td>월간 보고서 <b>승인 / 반려</b> → 승인되면 확정본 PDF</td><td>결재함, 월간 보고서</td></tr>
+        <tr><td>수시</td><td>NOI 변동 원인, 다음 분기 전망, 대시보드로 의사결정</td><td>NOI 분석</td></tr>
+      </table>
+      <p class="small muted" style="margin:8px 0 0">데이터를 입력하지 않음. 보고, 판단하고, 승인한다.</p>
+    </div>
+
+    <div class="role r-adm">
+      <div class="rh"><span class="chip c-adm">시스템 관리자</span><b>시스템을 준비·운영하는 사람</b></div>
+      <table class="todo">
+        <tr><th>언제</th><th>MIS에서 하는 일</th><th>화면</th></tr>
+        <tr><td>최초 1회</td><td>레거시 엑셀 이관 → 정합성 확인 → 확정</td><td>데이터 이관</td></tr>
+        <tr><td>인사 변동 때</td><td>PM 담당 건물 지정·해제 (계정 생성은 Keycloak 콘솔)</td><td>사용자·담당 건물</td></tr>
+        <tr><td>시연·장애 때</td><td>월 청구·월마감 배치 수동 실행, 실패 이력 확인</td><td>배치 실행 이력</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>PM은 전자결재에서 무엇을 하나</h3>
+  <div class="card">
+    <p style="margin-top:0"><b>PM이 하는 결재는 "계약 갱신 상신" 하나뿐.</b> PM은 결재를 <b>올리는 사람(기안자)</b>이고, 승인·반려는 경영진이 한다. 월간 보고서 결재는 시스템이 올리고 경영진이 처리하므로 PM과 관계없음.</p>
+    <p><b>왜 결재가 필요한가.</b> 임대료·렌트프리 같은 계약 조건은 건물 수익(NOI)을 바로 바꾼다. 그래서 PM이 임차인과 협의한 조건을 마음대로 반영할 수 없고, 경영진 승인을 받아야 계약에 반영된다. 시스템에서도 계약은 등록 후 수정 버튼이 없고 결재로만 바뀐다 (F-14).</p>
+    <h4>예시: 401호 (주)마바물산, 2027-03-31 만기</h4>
+    <div class="stepper">
+      <div class="step"><b>1. 발견</b>PM이 계약 [만기 예정] 탭에서 401호 확인</div>
+      <div class="step"><b>2. 협의</b>임차인이 임대료 820 → 780만원, 렌트프리 1개월 요청 (시스템 밖)</div>
+      <div class="step"><b>3. 상신</b>PM이 [갱신 상신]에 새 조건 입력 → 경영진에게 알림</div>
+      <div class="step key"><b>4. 판단</b>경영진이 전망 화면에서 영향 확인 → 승인 또는 반려(사유)</div>
+      <div class="step"><b>5. 반영</b>승인 시 계약에 새 조건 자동 반영</div>
+      <div class="step"><b>6. 이어짐</b>다음 청구부터 780만원, NOI 원인 분해에 '임대료 변동'·'렌트프리'로 잡힘</div>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">반려되면 PM이 결재함에서 사유를 보고 조건을 고쳐 재상신 (이전 결재와 연결됨). 승인 전까지는 기존 조건이 그대로 유지되고, 다음 분기 전망 화면에는 "결재 중"으로 표시된다.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="num">3</span>한 달 업무 흐름</h2>
+  <div class="stepper">
+    <div class="step"><b>① 기준정보</b>건물·호실 → 임차인 → 계약</div>
+    <div class="step"><b>② 매월 1일</b>청구 자동 생성</div>
+    <div class="step"><b>③ 입금</b>업로드 → 매칭</div>
+    <div class="step"><b>④ 운영비</b>업로드 → 비용 전표</div>
+    <div class="step key"><b>⑤ 월마감</b>계산 → 회계 확정</div>
+    <div class="step key"><b>⑥ 분석</b>원인 분해·전망</div>
+    <div class="step"><b>⑦ 보고</b>보고서 → 결재</div>
+  </div>
+
+  <h3>단계별로 누가 하나</h3>
+  <table class="lane">
+    <tr><th>단계</th><th>PM</th><th>회계 담당</th><th>시스템 (배치)</th><th>경영진</th><th>기능</th></tr>
+    <tr><td><b>0. 최초 1회</b></td><td></td><td></td><td class="on adm" colspan="1">시스템 관리자: 레거시 엑셀 업로드 → 정합성 리포트 → 확정</td><td></td><td class="fid">F-17, 18</td></tr>
+    <tr><td><b>① 기준정보</b></td><td class="on">건물·호실 → 임차인 → 계약 등록</td><td></td><td></td><td></td><td class="fid">F-12~14</td></tr>
+    <tr><td><b>② 매월 1일</b></td><td></td><td></td><td class="on sys">유효 계약 기준 청구 자동 생성 → 전표 자동 분개</td><td></td><td class="fid">F-19, 23</td></tr>
+    <tr><td><b>③ 입금</b></td><td></td><td class="on acc">은행 입금 엑셀 업로드 → 자동 매칭 → 남은 건 수동 매칭 (잘못되면 취소)</td><td></td><td></td><td class="fid">F-09, 21, 22</td></tr>
+    <tr><td><b>④ 운영비</b></td><td></td><td class="on acc">운영비 엑셀 업로드 → 항목별 비용 전표</td><td></td><td></td><td class="fid">F-24</td></tr>
+    <tr><td><b>⑤ 월마감</b></td><td></td><td class="on acc">계산 결과 확인 → <b>마감 확정</b> (필요하면 취소)</td><td class="on sys">NOI → 공실률 → 변동 원인 분해 계산</td><td></td><td class="fid">F-28~30</td></tr>
+    <tr><td><b>⑥ 분석</b></td><td class="on">담당 건물 NOI 변동 원인 확인</td><td></td><td></td><td class="on exec">원인 분석, 다음 분기 전망, 경영 대시보드</td><td class="fid">F-31~33</td></tr>
+    <tr><td><b>⑦ 보고</b></td><td></td><td></td><td class="on sys">마감 확정되면 보고서 PDF 생성 → 결재 요청</td><td class="on exec">보고서 승인 / 반려</td><td class="fid">F-35, 36, 38</td></tr>
+    <tr><td><b>(따로) 갱신</b></td><td class="on">만기 예정 계약 → 갱신 조건 입력·상신 (반려되면 고쳐서 재상신)</td><td></td><td></td><td class="on exec">갱신 승인 / 반려</td><td class="fid">F-16, 34, 36, 37</td></tr>
+  </table>
+
+  <h3>흐름에서 지켜야 할 규칙 <span class="new">v1.1</span></h3>
+  <div class="card">
+    <ul class="rules">
+      <li>마감 확정된 달은 월마감을 <b>다시 실행할 수 없음</b></li>
+      <li>마감 확정된 달에는 <b>운영비를 올릴 수 없음</b>. 입금(수납) 처리는 계속 가능 (NOI에 영향 없음)</li>
+      <li>월간 보고서는 <b>마감 확정 뒤에만</b> 생성되고, 생성 시점의 수치를 그대로 저장</li>
+      <li>보고서가 승인 대기이거나 승인된 달은 <b>마감을 취소할 수 없음</b></li>
+      <li>한 달에 승인 대기 또는 확정 보고서는 <b>1건만</b></li>
+      <li>은행 거래번호가 같은 입금은 다시 올려도 중복 등록되지 않음. 매칭은 <b>남은 미수 금액</b> 기준</li>
+      <li>운영비가 없는 건물은 "운영비 미등록"으로 표시하고 마감은 계속 진행</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="num">4</span>1단계 필수 기능 16개</h2>
+
+  <h3>① 기준정보: 직원이 등록</h3>
+  <table>
+    <tr><th>FR</th><th>할 일</th><th>누가</th><th>관련 F</th></tr>
+    <tr><td class="fr">FR-01</td><td>건물·호실, 임차인, 임대차 계약 등록·조회 (계약에 납부일, 관리비 항목별 금액)</td><td><span class="chip c-pm">PM</span></td><td class="fid">F-12~16</td></tr>
+    <tr><td class="fr">FR-15</td><td>레거시 엑셀(계약대장·수납대장) 이관과 정합성 검증 (보증금 총액·미수 잔액·계약 건수 일치 시에만 확정)</td><td><span class="chip c-adm">시스템 관리자</span></td><td class="fid">F-09, 17, 18</td></tr>
+  </table>
+
+  <h3>② 매월 돈의 흐름: 청구 → 수납 → 비용</h3>
+  <table>
+    <tr><th>FR</th><th>할 일</th><th>누가</th><th>관련 F</th></tr>
+    <tr><td class="fr">FR-02</td><td>매월 1일 임대료·관리비 청구 자동 생성 (중복 방지, 렌트프리 반영, 납부 기한 = 납부일, 없는 날이면 말일)</td><td><span class="chip c-sys">스케줄러</span></td><td class="fid">F-19, 10</td></tr>
+    <tr><td class="fr">FR-03</td><td>은행 입금 엑셀 업로드 → 자동 매칭, 안 맞는 건 수동 매칭·부분 수납, 잘못된 매칭 취소</td><td><span class="chip c-acc">회계 담당</span></td><td class="fid">F-21, 22</td></tr>
+    <tr><td class="fr">FR-04</td><td>청구 내역, 미수·수납률 현황, 임차인 거래 내역</td><td><span class="chip c-pm">PM</span><span class="chip c-acc">회계 담당</span></td><td class="fid">F-20, 26, 27</td></tr>
+    <tr><td class="fr">FR-05</td><td>청구·수납 때 전표 자동 분개 (차변·대변 일치 확인)</td><td><span class="chip c-sys">시스템</span></td><td class="fid">F-23, 25</td></tr>
+    <tr><td class="fr">FR-06</td><td>운영비 엑셀 업로드 → 비용 항목별 전표 생성, 업로드 합계 대조</td><td><span class="chip c-acc">회계 담당</span></td><td class="fid">F-24</td></tr>
+  </table>
+
+  <h3>③ 월마감과 분석: PREMIS의 핵심</h3>
+  <table>
+    <tr><th>FR</th><th>할 일</th><th>누가</th><th>관련 F</th></tr>
+    <tr><td class="fr">FR-07</td><td>월마감: 건물·월별 NOI, 공실률 산출 → 회계 담당이 확정·취소</td><td><span class="chip c-sys">스케줄러</span><span class="chip c-acc">회계 담당</span></td><td class="fid">F-28, 29</td></tr>
+    <tr><td class="fr">FR-08</td><td><b>NOI 변동 원인 분해</b> (공실·렌트프리·임대료 변동·기타수입·비용 항목별), 원인을 눌러 근거 계약·전표까지 확인</td><td><span class="chip c-exec">경영진</span><span class="chip c-pm">PM</span></td><td class="fid">F-30, 31</td></tr>
+    <tr><td class="fr">FR-09</td><td>다음 분기 NOI 전망 (재계약 / 공실 시나리오 비교)</td><td><span class="chip c-exec">경영진</span></td><td class="fid">F-16, 32</td></tr>
+    <tr><td class="fr">FR-12</td><td>Superset 경영 대시보드 (NOI·공실률·수납률), 역할별 홈 화면</td><td><span class="chip c-exec">경영진</span></td><td class="fid">F-07, 33</td></tr>
+  </table>
+
+  <h3>④ 결재와 보고: 업무 자동화</h3>
+  <table>
+    <tr><th>FR</th><th>할 일</th><th>누가</th><th>관련 F</th></tr>
+    <tr><td class="fr">FR-10</td><td>만기 예정 계약 → 갱신 상신 → 승인·반려 → 재상신, 시스템 내 알림함</td><td><span class="chip c-pm">PM</span>→<span class="chip c-exec">경영진</span></td><td class="fid">F-08, 34~37</td></tr>
+    <tr><td class="fr">FR-11</td><td>마감 확정 후 월간 보고서 PDF 자동 생성 (생성 시점 수치 저장, 월 1건) → 결재 → 확정 후 다운로드</td><td><span class="chip c-sys">시스템</span>→<span class="chip c-exec">경영진</span></td><td class="fid">F-36, 38, 39</td></tr>
+  </table>
+
+  <h3>⑤ 공통: 보안과 권한</h3>
+  <table>
+    <tr><th>FR</th><th>할 일</th><th>관련 F</th></tr>
+    <tr><td class="fr">FR-13</td><td>역할 4개별 메뉴·기능 권한, PM은 담당 건물 데이터만 조회·처리</td><td class="fid">F-04~06</td></tr>
+    <tr><td class="fr">FR-14</td><td>Keycloak SSO(OIDC): 한 번 로그인으로 MIS와 Superset을 함께 사용</td><td class="fid">F-01~03</td></tr>
+    <tr><td class="fr">FR-16</td><td>임차인 연락처·계좌 암호화 저장, 전 구간 HTTPS</td><td class="fid">F-11</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:20px">
+    <div>
+      <h3 style="margin-top:0">2단계 선택 기능 4개</h3>
+      <table>
+        <tr><th>FR</th><th>할 일</th><th>관련 F</th></tr>
+        <tr><td class="fr">FR-17</td><td>임차인 이탈 시뮬레이션</td><td class="fid">F-40</td></tr>
+        <tr><td class="fr">FR-18</td><td>GenAI 보고서 코멘트 초안</td><td class="fid">F-41</td></tr>
+        <tr><td class="fr">FR-19</td><td>NOI 이상치 경보</td><td class="fid">F-42</td></tr>
+        <tr><td class="fr">FR-20</td><td>연체 알림</td><td class="fid">F-43</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 style="margin-top:0">과정 요구사항(주제 ②)과 대응</h3>
+      <table>
+        <tr><th>주제 ② 요구사항</th><th>대응 FR</th></tr>
+        <tr><td>경영 데이터 통합 관리 (재무·회계·부동산)</td><td class="fid">FR-01~07</td></tr>
+        <tr><td>대시보드·리포팅</td><td class="fid">FR-08, 09, 12</td></tr>
+        <tr><td>업무 자동화 (보고서·승인·데이터 입력)</td><td class="fid">FR-02, 03, 05, 06, 10, 11</td></tr>
+        <tr><td>RBAC + SSO</td><td class="fid">FR-13, 14</td></tr>
+        <tr><td>마이그레이션 + 정합성</td><td class="fid">FR-15</td></tr>
+        <tr><td>개인정보 보호·암호화</td><td class="fid">FR-16</td></tr>
+        <tr><td>데이터 시각화 비교 분석</td><td class="fid">FR-12 → D-14</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>범위 밖 (하지 않음)</h3>
+  <p>
+    <span class="chip c-sys">전자계약·외부 사용자 로그인</span><span class="chip c-sys">계정 생성 화면 (Keycloak 콘솔)</span><span class="chip c-sys">공통코드 화면 (초기 데이터 SQL)</span><span class="chip c-sys">메일·문자 알림</span><span class="chip c-sys">중도 해지</span><span class="chip c-sys">가상계좌·은행·ERP 연동</span><span class="chip c-sys">CAPEX</span><span class="chip c-sys">시설관리 (점검·민원·수리, FM 영역)</span>
+  </p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="num">5</span>메뉴 구성</h2>
+  <p class="muted"><b>메뉴는 모든 역할에 똑같이 보임.</b> 권한이 없는 화면은 들어갈 때 차단. 메뉴 순서 = 한 달 업무 흐름 순서. 등록은 별도 메뉴가 아니라 목록 화면의 [등록] 버튼.</p>
+
+  <div class="topbar-demo">
+    <b>PREMIS</b>
+    <div class="r"><span><span class="bell"><i>3</i></span>&nbsp;&nbsp;알림</span><span>홍길동 (PM)</span><span>로그아웃</span></div>
+  </div>
+
+  <div class="menus">
+    <div class="menu"><div class="hd">홈<span>F-07</span></div><ul>
+      <li><b>역할별 요약 카드</b><small>누르면 해당 화면으로 이동</small></li>
+    </ul></div>
+    <div class="menu"><div class="hd">임대관리<span>PM</span></div><ul>
+      <li><b>건물·호실</b><small>건물 목록 → <b>스태킹 플랜</b> → 호실 클릭 시 임차인·계약·수납 패널</small></li>
+      <li><b>임차인</b><small>목록 + [등록], 상세: 정보 / 계약 / <b>거래 내역 탭</b></small></li>
+      <li><b>계약</b><small><b>[전체] / [만기 예정] 탭</b> + [등록]. 새 임차인 팝업, 만기 예정에서 [갱신 상신]</small></li>
+    </ul></div>
+    <div class="menu"><div class="hd">수납관리<span>회계 담당</span></div><ul>
+      <li><b>청구 내역</b><small>월·건물·상태별 조회, 합계</small></li>
+      <li><b>입금 처리</b><small>엑셀 업로드 → 매칭 결과 / 미매칭 탭, 매칭 취소</small></li>
+      <li><b>미수·수납률</b><small>건물·월별 수납률, 임차인별 미수</small></li>
+    </ul></div>
+    <div class="menu"><div class="hd">회계<span>회계 담당</span></div><ul>
+      <li><b>운영비 업로드</b><small>엑셀 업로드 → 비용 전표 생성</small></li>
+      <li><b>전표 조회</b><small>기간·건물·유형별, 원래 내역으로 이동</small></li>
+      <li><b>월마감</b> <span class="new">v1.1 신설</span><small>계산 결과 확인 → [마감 확정] / [마감 취소]</small></li>
+    </ul></div>
+    <div class="menu"><div class="hd">NOI 분석<span>경영진·PM</span></div><ul>
+      <li><b>변동 원인 분석</b><small>차트 → 원인 클릭 → 근거 계약·전표</small></li>
+      <li><b>다음 분기 전망</b><small>재계약 / 공실 시나리오 비교</small></li>
+      <li><b>경영 대시보드</b><small>Superset으로 이동 (SSO)</small></li>
+      <li><b>이탈 시뮬레이션</b><span class="tag2">2단계</span><small>임차인 선택 → 이탈 전후 NOI</small></li>
+    </ul></div>
+    <div class="menu"><div class="hd">결재·보고<span>경영진·PM</span></div><ul>
+      <li><b>결재함</b><small>경영진: 처리할 결재 / PM: 내가 올린 결재. 승인·반려 / 재상신</small></li>
+      <li><b>월간 보고서</b><small>월별 목록, 확정본 PDF 다운로드</small></li>
+    </ul></div>
+    <div class="menu"><div class="hd">시스템 관리<span>시스템 관리자</span></div><ul>
+      <li><b>사용자·담당 건물</b><small>Keycloak 사용자 조회, PM 담당 건물 지정</small></li>
+      <li><b>배치 실행 이력</b><small>월 청구·월마감 수동 실행, 이력</small></li>
+      <li><b>데이터 이관</b><small>업로드 → 정합성 리포트 → 확정</small></li>
+    </ul></div>
+  </div>
+
+  <h3>역할별 화면 권한</h3>
+  <p class="small muted" style="margin-top:0">메뉴는 모두에게 똑같이 보이고, 이 표에 따라 들어갈 수 있는지와 어떤 버튼이 보이는지가 정해짐. <b>처리</b> = 등록·수정·실행, <b>조회</b> = 보기만, <b>–</b> = 들어가면 "접근 권한이 없습니다". PM은 어느 화면이든 담당 건물 데이터만 (F-05).</p>
+  <table>
+    <tr><th>메뉴</th><th>하위 메뉴</th><th class="c"><span class="chip c-exec">경영진</span></th><th class="c"><span class="chip c-pm">PM</span></th><th class="c"><span class="chip c-acc">회계 담당</span></th><th class="c"><span class="chip c-adm">시스템 관리자</span></th></tr>
+    <tr><td><b>홈</b></td><td>-</td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp p">처리</span></td></tr>
+    <tr><td><b>임대관리</b></td><td>건물·호실 (스태킹 플랜)</td><td class="c"><span class="pp u">미정</span></td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>임차인</td><td class="c"><span class="pp u">미정</span></td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>계약 (만기 예정 포함)</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td></tr>
+    <tr><td><b>수납관리</b></td><td>청구 내역</td><td class="c dash">–</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp p">처리</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>입금 처리</td><td class="c dash">–</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp p">처리</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>미수·수납률</td><td class="c"><span class="pp u">미정</span></td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp p">처리</span></td><td class="c dash">–</td></tr>
+    <tr><td><b>회계</b></td><td>운영비 업로드</td><td class="c dash">–</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp p">처리</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>전표 조회</td><td class="c dash">–</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>월마감</td><td class="c dash">–</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp p">처리</span></td><td class="c dash">–</td></tr>
+    <tr><td><b>NOI 분석</b></td><td>변동 원인 분석</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp u">미정</span></td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>다음 분기 전망</td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td><td class="c dash">–</td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>경영 대시보드</td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td><td class="c dash">–</td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>이탈 시뮬레이션 <span class="tag2">2단계</span></td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp v">조회</span></td><td class="c dash">–</td><td class="c dash">–</td></tr>
+    <tr><td><b>결재·보고</b></td><td>결재함</td><td class="c"><span class="pp p">처리</span></td><td class="c"><span class="pp p">처리</span></td><td class="c dash">–</td><td class="c dash">–</td></tr>
+    <tr><td><b></b></td><td>월간 보고서</td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp v">조회</span></td><td class="c"><span class="pp u">미정</span></td><td class="c dash">–</td></tr>
+    <tr><td><b>시스템 관리</b></td><td>3개 화면</td><td class="c dash">–</td><td class="c dash">–</td><td class="c dash">–</td><td class="c"><span class="pp p">처리</span></td></tr>
+  </table>
+
+  <h3>메뉴 구성에서 정한 것과 이유</h3>
+  <table>
+    <tr><th>항목</th><th>결정</th><th>이유</th></tr>
+    <tr><td>상위 메뉴 이름</td><td>임대관리·수납관리·회계·NOI 분석·결재·보고·시스템 관리</td><td>팀 결정</td></tr>
+    <tr><td>만기 예정 계약</td><td>계약 화면의 [만기 예정] 탭</td><td>같은 계약 데이터를 조건만 바꿔 보는 것. 화면 하나로 충분</td></tr>
+    <tr><td>PM의 결재</td><td>결재함 하나 (역할별로 내용만 다름)</td><td>F-35가 화면 하나로 정의됨. "내 상신 내역" 메뉴를 따로 만들면 같은 화면이 두 번 생김</td></tr>
+    <tr><td>임차인 거래 내역</td><td>임차인 상세의 탭 (미수 목록에서도 바로 이동)</td><td>임차인을 골라야 보이는 화면이라, 메뉴로 두면 들어가서 다시 골라야 함</td></tr>
+    <tr><td>메뉴 표시</td><td>모든 역할에 같은 메뉴, 권한 없는 화면은 진입 시 차단</td><td>팀 결정 (12/14)</td></tr>
+    <tr><td>PM ↔ 회계 교차 조회</td><td>PM은 수납·회계 화면을, 회계 담당은 임대관리 화면을 <b>조회만</b>. 처리 버튼은 원래 담당 역할에만</td><td>팀 결정 (12/14). 회계는 수동 매칭할 때 임차인·계약을, PM은 담당 건물의 입금·비용·마감 결과를 봐야 함</td></tr>
+    <tr><td>이탈 시뮬레이션</td><td>NOI 분석의 별도 하위 메뉴</td><td>전망(F-32)은 경영진만, 이탈 시뮬레이션(F-40)은 PM도 씀. 합치면 권한이 꼬임</td></tr>
+    <tr><td>월마감</td><td>회계의 하위 메뉴로 신설</td><td>v1.1에서 회계 담당의 마감 확정·취소가 추가됨</td></tr>
+  </table>
+
+  <div class="callout"><b>임차인과 계약을 나눈 이유.</b> 임차인 1명이 계약을 여러 건 가질 수 있음(여러 호실, 갱신). 계약마다 임차인을 새로 입력하면 중복이 생겨 입금 매칭(임차인 코드), 임차인별 미수·거래 내역, 이탈 시뮬레이션이 깨짐. 또 계약 조건은 결재로만 바꿀 수 있어서 연락처 같은 임차인 정보는 따로 수정할 수 있어야 함.</div>
+  <p class="small muted"><b>메뉴 없이 자동으로 돌거나 다른 화면 안에서 쓰는 기능:</b> 로그인·세션 F-01~03, 역할 권한 F-04, 청구 생성 F-19, 전표 분개 F-23, NOI·공실률·원인 분해 계산 F-28~30, 보고서 생성 F-38(마감 확정 시), 개인정보 암호화 F-11, 경보·알림 F-42·43.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="num">6</span>화면 흐름</h2>
+  <p class="muted">데이터가 화면 사이를 어떻게 흘러가는지. 점선 둥근 칸은 자동 배치.</p>
+  <div class="flow">
+    <div class="col">
+      <h5><span class="chip c-pm">임대관리 · PM</span></h5>
+      <div class="node batch">데이터 이관 (최초 1회)</div>
+      <div class="arrow">↓</div>
+      <div class="node key">건물·호실<br><small>스태킹 플랜</small></div>
+      <div class="node">임차인</div>
+      <div class="arrow">↓</div>
+      <div class="node key">계약<br><small>전체 / 만기 예정</small></div>
+      <div class="arrow">↓ 매월 1일</div>
+      <div class="node batch">월 청구 배치</div>
+    </div>
+    <div class="col">
+      <h5><span class="chip c-acc">수납관리·회계 · 회계 담당</span></h5>
+      <div class="node">청구 내역</div>
+      <div class="arrow">↓</div>
+      <div class="node key">입금 처리<br><small>자동·수동 매칭, 취소</small></div>
+      <div class="node">미수·수납률</div>
+      <div class="node">운영비 업로드</div>
+      <div class="arrow">↓</div>
+      <div class="node batch">월마감 배치<br><small>NOI·공실률·원인 분해</small></div>
+      <div class="arrow">↓</div>
+      <div class="node key">월마감 확정 / 취소</div>
+    </div>
+    <div class="col">
+      <h5><span class="chip c-exec">NOI 분석 · 경영진·PM</span></h5>
+      <div class="node key">변동 원인 분석<br><small>원인 → 근거 계약·전표</small></div>
+      <div class="node">다음 분기 전망<br><small>만기 예정 계약 기준</small></div>
+      <div class="node">경영 대시보드 (Superset)</div>
+      <div class="node">이탈 시뮬레이션 <span class="tag2">2단계</span></div>
+    </div>
+    <div class="col">
+      <h5><span class="chip c-exec">결재·보고</span></h5>
+      <div class="node batch">월간 보고서 생성<br><small>마감 확정 시</small></div>
+      <div class="arrow">↓</div>
+      <div class="node key">결재함<br><small>경영진 승인·반려</small></div>
+      <div class="arrow">↓ 승인</div>
+      <div class="node">월간 보고서<br><small>확정본 다운로드</small></div>
+    </div>
+  </div>
+  <div class="card flowlinks">
+    <b>칸을 넘나드는 연결</b>
+    <ul class="rules">
+      <li>계약 → <b>월 청구 배치</b> → 청구 내역 (매월 1일)</li>
+      <li>입금 처리 + 운영비 업로드 → <b>월마감 배치</b> → 변동 원인 분석 · 경영 대시보드</li>
+      <li>월마감 확정 → <b>월간 보고서 생성</b> → 결재함</li>
+      <li>계약(만기 예정 탭) → <b>[갱신 상신]</b> → 결재함 → 승인되면 계약에 새 조건 반영</li>
+      <li>계약(만기 예정) → 다음 분기 전망의 입력</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="num">7</span>화면별 기능 상세</h2>
+  <p class="muted">각 화면에 들어가면 무엇이 보이고 무엇을 할 수 있는지. 칸을 눌러 펼치기.</p>
+  <div class="ctl"><button class="btn" onclick="toggleAll(true)">모두 펼치기</button><button class="btn" onclick="toggleAll(false)">모두 접기</button></div>
+
+  <div class="grp">공통</div>
+  <details class="scr"><summary><b>홈</b><span class="fid">F-07</span><span class="chip c-sys">전체</span></summary><div class="body"><dl>
+    <dt>보이는 것</dt><dd>역할별 요약 카드<ul>
+      <li>경영진: 결재 대기 건수, 최근 월 전체 NOI</li>
+      <li>PM: 담당 건물 미수 건수, 만기 예정 계약 수</li>
+      <li>회계 담당: 미매칭 입금 건수, 이번 달 청구·수납 합계</li>
+      <li>시스템 관리자: 최근 배치 실행 결과, 이관 상태</li></ul></dd>
+    <dt>동작</dt><dd>카드를 누르면 해당 화면으로 이동</dd>
+    <dt>예외</dt><dd>집계할 데이터가 없으면 0건으로 표시</dd>
+  </dl></div></details>
+  <details class="scr"><summary><b>상단 바</b><span class="fid">F-08, F-02</span><span class="chip c-sys">전체</span></summary><div class="body"><dl>
+    <dt>알림</dt><dd>종 아이콘 + 안 읽은 수. 누르면 알림 목록, 알림을 누르면 읽음 처리 후 해당 화면으로 이동<ul>
+      <li>결재 요청(경영진이 받음), 결재 결과(PM이 받음). 2단계에서 이상치 경보·연체 알림 추가</li>
+      <li>이동할 데이터가 지워졌으면 "대상이 없습니다"</li></ul></dd>
+    <dt>로그아웃</dt><dd>MIS와 Superset 함께 로그아웃, 로그인 화면으로 이동</dd>
+  </dl></div></details>
+
+  <div class="grp">임대관리</div>
+  <details class="scr" open><summary><b>건물·호실 + 스태킹 플랜</b><span class="fid">F-12</span><span class="chip c-pm">PM</span><span class="new">대표 화면</span></summary><div class="body">
+    <dl>
+      <dt>목록</dt><dd>건물명, 주소, 호실 수 · 검색: 건물명</dd>
+      <dt>버튼·동작</dt><dd>[건물 등록] 건물명·주소 · [호실 등록] 호실 번호·층·면적 · 수정·삭제 · 건물을 누르면 <b>스태킹 플랜</b></dd>
+      <dt>검증·예외</dt><dd>필수값 누락 → 저장 안 함 · 같은 건물 안 호실 번호 중복 → 거부 · 계약이 있는 호실 삭제 → 불가</dd>
+      <dt>권한</dt><dd>PM은 담당 건물만 (F-05)</dd>
+    </dl>
+    <div class="callout"><b>스태킹 플랜 (stacking plan)</b>: 건물을 층별로 쌓아 놓고 호실마다 임대 상태를 색으로 보여 주는 화면. 오피스·상가 임대관리에서 쓰는 용어. 아래는 예시이고 <b>호실을 눌러 볼 수 있음</b>.</div>
+    <div class="sp">
+      <div class="sp-bld">
+        <div class="sp-head"><b>B빌딩 <span class="muted small" id="sp-rate"></span></b>
+          <div class="legend"><span><i style="background:#dbe7ff"></i>임대 중</span><span><i style="background:#fff;border:1px dashed #b8c2d1"></i>공실</span><span><i style="background:#ffe3b8"></i>만기 예정</span></div></div>
+        <div id="sp-floors"></div>
+      </div>
+      <div class="sp-panel" id="sp-panel"><span class="muted">호실을 누르면 여기에 임차인·계약·수납 정보가 나옵니다.</span></div>
+    </div>
+    <dl>
+      <dt>색 기준</dt><dd>기준 월의 유효 계약으로 판단. 공실 = 공실률(F-29)과 같은 기준, 만기 예정 = 다음 분기 안 종료(F-16)와 같은 기준</dd>
+      <dt>블록</dt><dd>폭은 면적에 비례, 같은 층 안 순서는 호실 번호 순. 실제 도면 모양으로는 그리지 않음 (공수 큼)</dd>
+      <dt>패널 버튼</dt><dd>만기 예정이면 [갱신 상신], 공실이면 [계약 등록] (호실이 미리 선택된 상태로 열림)</dd>
+      <dt>데이터·공수</dt><dd>새로 필요한 데이터 없음 · 추정 1.5~2인일 (프론트 위주), 기존 호실 목록 표를 대체</dd>
+    </dl>
+  </div></details>
+
+  <details class="scr"><summary><b>임차인</b><span class="fid">F-13, F-27</span><span class="chip c-pm">PM 등록·수정</span><span class="chip c-acc">회계 조회</span></summary><div class="body"><dl>
+    <dt>목록</dt><dd>상호, 사업자번호, 임차인 코드, 담당자, 진행 중 계약 수 · 검색: 상호·사업자번호·코드</dd>
+    <dt>등록</dt><dd>상호, 사업자번호, 담당자, 연락처, 계좌, 임차인 코드</dd>
+    <dt>상세 탭</dt><dd><b>정보</b> (수정, PM) · <b>계약</b> (이 임차인의 계약 목록) · <b>거래 내역</b> (기간 선택 → 청구·입금·수납 날짜순, 기간 말 미수 잔액)</dd>
+    <dt>검증·예외</dt><dd>필수값 누락 → 저장 안 함 · 임차인 코드 중복 → 거부 (입금 매칭 키) · 담당 외 건물 임차인 → 접근 거부 (PM)</dd>
+    <dt>보안</dt><dd>연락처·계좌 암호화 저장, 보여줄 때만 복호화. 실패 시 "확인 불가" (F-11)</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>계약</b><span class="fid">F-13~16, F-34</span><span class="chip c-pm">PM 등록·상신</span><span class="chip c-exec">경영진 조회</span><span class="chip c-acc">회계 조회</span></summary><div class="body"><dl>
+    <dt>[전체] 탭</dt><dd>건물, 호실, 임차인, 기간, 월 임대료, 관리비 합계, 납부일, 상태(진행·종료) · 필터: 건물·상태·기간</dd>
+    <dt>[만기 예정] 탭</dt><dd>다음 분기 안 종료 계약 + 갱신 결재 상태(없음·대기·승인·반려) · 필터: 기준일·건물<ul>
+      <li><b>[갱신 상신]</b> (PM): 갱신 기간, 임대료, 관리비 항목별 금액, 렌트프리 → 결재 "대기" → 경영진 알림. 승인 전까지 기존 조건 유지</li>
+      <li>이미 결재 중이면 버튼 비활성</li></ul></dd>
+    <dt>[계약 등록]</dt><dd><ul>
+      <li>호실 선택 (건물 → 호실)</li>
+      <li>임차인 검색·선택. 없으면 <b>[새 임차인 등록] 팝업</b> → 등록 후 자동 선택</li>
+      <li>기간, 보증금, 월 임대료, 납부일, 렌트프리 기간</li>
+      <li><b>관리비 항목별 금액</b> (청소·경비·전기·수도·냉난방·승강기 등), 관리비 = 합계</li></ul></dd>
+    <dt>상세</dt><dd>계약 정보(관리비 항목별 포함), 변경 이력, 진행 중 결재</dd>
+    <dt>검증·예외</dt><dd>종료일이 시작일보다 앞 → 거부 · 같은 호실 기간 겹침 → 거부 · 관리비 항목 중복 → 거부 · 담당 외 건물 → 거부 · <b>등록 후 수정 버튼 없음</b>, 조건 변경은 결재로만</dd>
+  </dl></div></details>
+
+  <div class="grp">수납관리</div>
+  <details class="scr"><summary><b>청구 내역</b><span class="fid">F-20</span><span class="chip c-acc">회계 담당</span><span class="chip c-pm">PM</span></summary><div class="body"><dl>
+    <dt>목록</dt><dd>청구 월, 건물, 호실, 임차인, 구분(임대료·관리비), 청구액, 수납액, 미수액, 납부 기한, 상태</dd>
+    <dt>필터·합계</dt><dd>청구 월·건물·상태 · 청구액·수납액 합계</dd>
+    <dt>참고</dt><dd>청구는 매월 1일 배치가 자동 생성. 화면에 생성 버튼 없음 (수동 실행은 시스템 관리)</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>입금 처리</b><span class="fid">F-09, F-21, F-22</span><span class="chip c-acc">회계 담당</span></summary><div class="body"><dl>
+    <dt>업로드</dt><dd>[양식 다운로드] 입금일·임차인 코드·금액·<b>은행 거래번호</b> → [엑셀 업로드] → 검증 → 자동 매칭 → 결과 요약</dd>
+    <dt>자동 매칭</dt><dd><ul>
+      <li>코드 같고 남은 미수 = 입금액인 청구가 1건 → 매칭</li>
+      <li>여러 건이고 모두 같은 계약 → 가장 오래된 청구에 매칭</li>
+      <li>서로 다른 계약 → 미매칭으로 분리</li></ul></dd>
+    <dt>매칭 결과 탭</dt><dd>입금·연결된 청구 목록 + <b>[매칭 취소]</b> (수납 전표 취소, 청구 원상태, 입금은 미매칭으로)</dd>
+    <dt>미매칭 탭</dt><dd>입금 선택 → 청구 선택 → [연결]. 남은 미수보다 적으면 부분 수납</dd>
+    <dt>검증·예외</dt><dd>엑셀 아님 → 거부 · 형식 오류 → 오류 행 목록 · 이미 등록된 거래번호 → 건너뜀 · 수납 완료 청구 → 연결 거부 · 초과 입금 → 안내 (처리 방식 미정) · 마감 확정 월의 입금도 처리 가능</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>미수·수납률</b><span class="fid">F-26</span><span class="chip c-acc">회계 담당</span><span class="chip c-pm">PM</span></summary><div class="body"><dl>
+    <dt>보이는 것</dt><dd>건물별 수납률 = 수납액 ÷ 청구액 · 미수 목록 (임차인, 호실, 청구 월, 미수액, 연체 일수)</dd>
+    <dt>동작</dt><dd>미수 건을 누르면 임차인 상세의 거래 내역 탭으로 이동</dd>
+  </dl></div></details>
+
+  <div class="grp">회계</div>
+  <details class="scr"><summary><b>운영비 업로드</b><span class="fid">F-09, F-24</span><span class="chip c-acc">회계 담당</span></summary><div class="body"><dl>
+    <dt>동작</dt><dd>[양식 다운로드] 월·건물·비용 항목·금액 → [엑셀 업로드] → 항목별 비용 전표 → 합계 대조 · 업로드 이력</dd>
+    <dt>비용 항목</dt><dd>5~6개 (에너지·용역·수선·보험·세금 등)</dd>
+    <dt>검증·예외</dt><dd>없는 항목 → 중단 · 같은 월·건물 있음 → 덮어쓸지 확인 · <b>마감 확정 월 → 거부</b> · 합계 불일치 → 전표 취소</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>전표 조회</b><span class="fid">F-25</span><span class="chip c-acc">회계 담당</span></summary><div class="body"><dl>
+    <dt>목록</dt><dd>전표일, 유형(청구·수납·비용), 건물, 차변·대변 계정과 금액 · 차변·대변 합계</dd>
+    <dt>동작</dt><dd>전표를 누르면 원래 청구·수납·운영비로 이동. 조회만 (직접 입력·수정 없음)</dd>
+    <dt>분개 규칙</dt><dd>청구: (차) 미수금 / (대) 임대수익·관리비수익 · 수납: (차) 보통예금 / (대) 미수금</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>월마감</b><span class="fid">F-28~30, F-38</span><span class="chip c-acc">회계 담당</span><span class="new">v1.1 신설</span></summary><div class="body"><dl>
+    <dt>목록</dt><dd>대상 월, 계산 상태(미실행·완료·실패), 마감 상태(미확정·확정), 보고서 상태</dd>
+    <dt>계산 결과</dt><dd>건물별 임대수입(임대료+관리비), 기타수입(1단계 0), 운영비, NOI, 공실률, "운영비 미등록" 표시, 원인 분해 요약</dd>
+    <dt>버튼</dt><dd><b>[마감 확정]</b> → 월간 보고서 자동 생성 → 경영진 결재 요청 · <b>[마감 취소]</b></dd>
+    <dt>검증·예외</dt><dd>보고서가 승인 대기·확정인 월 → 취소 불가 · 확정 월 → 재실행·운영비 업로드 불가 · 계산 전·실패 월 → 확정 불가</dd>
+    <dt>참고</dt><dd>계산은 월마감 배치 (실행일 미정). 시연 때는 배치 실행 이력에서 수동 실행</dd>
+  </dl></div></details>
+
+  <div class="grp">NOI 분석</div>
+  <details class="scr"><summary><b>변동 원인 분석</b><span class="fid">F-30, F-31</span><span class="chip c-exec">경영진</span><span class="chip c-pm">PM</span></summary><div class="body"><dl>
+    <dt>보이는 것</dt><dd>당월·전월 NOI, 증감액 · 원인별 증감 차트 (폭포형 추천): 전월 NOI → 공실 → 렌트프리 → 임대료 변동 → 기타수입 → 비용 항목별 → 당월 NOI</dd>
+    <dt>분류 규칙</dt><dd><ul>
+      <li>공실: 종료·신규 계약으로 바뀐 임대수입</li>
+      <li>렌트프리: 렌트프리 시작·종료 (같은 달 임대료도 바뀌면 렌트프리로)</li>
+      <li>임대료 변동: 렌트프리 여부가 그대로인 계약의 임대료·관리비 변화</li>
+      <li>기타수입, 비용 항목별</li></ul></dd>
+    <dt>동작</dt><dd>원인을 누르면 근거 목록 (계약 또는 비용 전표)</dd>
+    <dt>예외</dt><dd>전월 데이터 없음 → 당월 NOI만 · 담당 외 건물 → 거부</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>다음 분기 전망</b><span class="fid">F-32</span><span class="chip c-exec">경영진</span></summary><div class="body"><dl>
+    <dt>보이는 것</dt><dd>기준 NOI, 재계약 시나리오 NOI, 공실 시나리오 NOI, 차이 · 만기 예정 계약별 영향</dd>
+    <dt>규칙</dt><dd>재계약 = 현재 임대료 유지 · 공실 = 해당 임대료 제외 · 승인된 갱신은 새 조건 반영, 결재 중이면 "결재 중"</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>경영 대시보드</b><span class="fid">F-33</span><span class="chip c-exec">경영진</span></summary><div class="body"><dl>
+    <dt>동작</dt><dd>Superset 새 탭으로 열림, SSO라 다시 로그인 안 함</dd>
+    <dt>보이는 것</dt><dd>대시보드 2~3개 (NOI 추이, 공실률, 수납률), 기간·건물 필터</dd>
+    <dt>검증 기준</dt><dd>Superset 수치 = MIS 조회값</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>이탈 시뮬레이션</b><span class="tag2">2단계</span><span class="fid">F-40</span><span class="chip c-exec">경영진</span><span class="chip c-pm">PM</span></summary><div class="body"><dl>
+    <dt>동작</dt><dd>건물 → 임차인 1명 이상 선택 → [계산] → 이탈 전후 NOI, 감소액 (저장 안 함)</dd>
+    <dt>미정</dt><dd>관리비 포함 여부 (UC-15 포함 vs FR-17 임대료만)</dd>
+  </dl></div></details>
+
+  <div class="grp">결재·보고</div>
+  <details class="scr"><summary><b>결재함</b><span class="fid">F-35~37</span><span class="chip c-exec">경영진 처리</span><span class="chip c-pm">PM 상신</span></summary><div class="body"><dl>
+    <dt>보이는 것</dt><dd>경영진: 처리할 결재 · PM: 내가 올린 결재와 결과 · 필터: 상태, 종류(계약 갱신·월간 보고서)</dd>
+    <dt>상세</dt><dd>갱신 조건 또는 보고서 PDF 미리보기, 결재 이력</dd>
+    <dt>버튼</dt><dd><ul>
+      <li>[승인]: 갱신이면 새 조건 반영, 보고서면 확정 + 해당 월 마감 취소 불가</li>
+      <li>[반려]: 사유 필수</li>
+      <li>[재상신] (PM, 반려된 갱신): 조건 수정 → 새 결재, 이전 결재와 연결</li></ul></dd>
+    <dt>예외</dt><dd>이미 처리된 결재 → 중복 처리 불가 · 반려 상태가 아닌 결재 → 재상신 불가</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>월간 보고서</b><span class="fid">F-38, F-39</span><span class="chip c-exec">경영진</span><span class="chip c-pm">PM</span></summary><div class="body"><dl>
+    <dt>목록</dt><dd>보고 월, 상태(승인 대기·확정·반려), 생성일 · [PDF 다운로드] (확정본만)</dd>
+    <dt>자동 생성</dt><dd>마감 확정 시 NOI·원인·수납률로 PDF 생성 → 결재 요청. 생성 시점 수치를 저장 (이후 수납이 늘어도 유지)</dd>
+    <dt>예외</dt><dd>마감 미확정 → 생성 보류 · 같은 월 승인 대기·확정 보고서 있음 → 생성 불가 · 확정 전 다운로드 → "결재 후 가능"</dd>
+  </dl></div></details>
+
+  <div class="grp">시스템 관리</div>
+  <details class="scr"><summary><b>사용자·담당 건물</b><span class="fid">F-06</span><span class="chip c-adm">시스템 관리자</span></summary><div class="body"><dl>
+    <dt>목록</dt><dd>사번(아이디), 이름, 역할, 상태(활성·비활성), 담당 건물</dd>
+    <dt>동작</dt><dd>PM 선택 → 담당 건물 지정·해제 → 변경 이력. 다음 로그인부터 적용. 계정 생성·역할 부여는 Keycloak 콘솔</dd>
+    <dt>예외</dt><dd>PM이 아닌 사용자에게 지정 → 거부 · 비활성 계정 → 지정 불가</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>배치 실행 이력</b><span class="fid">F-10</span><span class="chip c-adm">시스템 관리자</span></summary><div class="body"><dl>
+    <dt>동작</dt><dd>[배치 실행] 종류(월 청구·월마감) + 대상 월 → 즉시 실행 (시연·테스트용)</dd>
+    <dt>목록</dt><dd>종류, 대상 월, 시작·종료, 처리 건수, 결과, 실패 사유</dd>
+    <dt>예외</dt><dd>실행 중 → 중복 거부 · 마감 확정 월의 월마감 → 거부 · 같은 월 청구 재실행 → 0건 · 확정 전 월마감 재실행 → 덮어씀</dd>
+  </dl></div></details>
+
+  <details class="scr"><summary><b>데이터 이관</b><span class="fid">F-09, F-17, F-18</span><span class="chip c-adm">시스템 관리자</span></summary><div class="body"><dl>
+    <dt>단계</dt><dd><ul>
+      <li>1) 계약대장·수납대장 업로드 → 2) 형식 검증, 오류 행 목록</li>
+      <li>3) 적재: 코드 없는 임차인은 규칙에 따라 자동 부여, 구분 없는 관리비는 "일괄" 항목으로</li>
+      <li>4) 적재 결과 건수 → 5) 정합성 리포트 (보증금 총액·미수 잔액·계약 건수의 전·후·차이)</li>
+      <li>6) 세 항목 모두 일치하면 [이관 확정]</li></ul></dd>
+    <dt>예외</dt><dd>하나라도 불일치 → 확정 안 하고 되돌림</dd>
+  </dl></div></details>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="num">8</span>회의에서 정할 것</h2>
+
+  <h3>남아 있는 미결정</h3>
+  <table>
+    <tr><th>항목</th><th>관련 화면</th><th>메모</th></tr>
+    <tr><td><b>부가세 처리</b></td><td>청구, 전표</td><td>ERD(V1)에는 부가세 컬럼이 있고 D-03에는 없음. 넣을지, 빼고 가정으로 적을지</td></tr>
+    <tr><td>초과 입금 처리</td><td>입금 처리</td><td>입금액이 청구액보다 많을 때</td></tr>
+    <tr><td>월마감 실행일</td><td>월마감</td><td>매월 며칠에 계산 배치를 돌릴지</td></tr>
+    <tr><td>보고서 반려 후 처리</td><td>월마감, 결재함</td><td>팀원 문서 제안: 회계 담당이 마감 취소 → 수정 → 재확정, 보고서 새로 생성 (v1.1 규칙과 충돌 없음)</td></tr>
+    <tr><td>임차인 코드 자동 부여 규칙</td><td>데이터 이관</td><td>F-17 "회의에서 확정"</td></tr>
+    <tr><td>경영진에게 미수·수납률 메뉴</td><td>수납관리</td><td>F-26 액터에 경영진 없음. 대시보드로만 봐도 되면 지금 표대로</td></tr>
+    <tr><td>이탈 시뮬레이션 관리비 포함</td><td>이탈 시뮬레이션</td><td>UC-15 포함 vs FR-17 임대료만</td></tr>
+    <tr><td>GenAI 코멘트 반영 시점</td><td>월간 보고서</td><td>UC-16 검토 후 바로 vs FR-18 승인 전 미반영</td></tr>
+    <tr><td>로그인 연속 실패 잠금 횟수</td><td>(Keycloak 설정)</td><td>F-01</td></tr>
+  </table>
+
+  <h3>화면을 정리하면서 새로 나온 것</h3>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td><b>새 건물 등록과 담당 PM 지정 순서</b></td><td>PM은 담당 건물만 보는데, PM이 새 건물을 등록하면 아직 담당 지정 전. 등록한 PM을 자동 지정할지, 건물 등록은 시스템 관리자·이관으로만 할지</td></tr>
+    <tr><td><b>PM이 볼 수 있는 임차인 범위</b></td><td>임차인은 건물에 직접 속하지 않음. 담당 건물에 계약이 있는 임차인만 볼지, 계약 없는 신규 임차인은 어떻게 할지</td></tr>
+    <tr><td><b>스태킹 플랜 D-03 반영</b></td><td>FR-01 · F-12 화면 변경으로 변경 사유 기재, 화면 설계서 핵심 화면 후보</td></tr>
+    <tr><td><b>경영진에게 스태킹 플랜 조회</b></td><td>지금은 경영진이 임대관리 중 계약 조회만 봄. 건물 현황 파악에 유용하니 열지</td></tr>
+  </table>
+
+  <h3>팀원 문서(업무 흐름 및 메뉴 구성 v0.2) 제안에 대한 의견</h3>
+  <table class="vote">
+    <tr><th>제안</th><th>의견</th><th>판단</th></tr>
+    <tr><td>관리자 메뉴에 "역할별 권한" 화면 추가</td><td>F-04에 "역할-권한 표는 회의에서 확정해 코드에 고정". 화면에서 바꾸게 하면 권한 데이터 관리까지 범위가 늘어남</td><td class="no">비추</td></tr>
+    <tr><td>시설 수리 흐름(요청·견적·결재)을 2단계 후보로</td><td>FM 시스템 영역이라 MIS 주제에서 벗어나고 2단계가 이미 4개. 수리비는 운영비 '수선' 항목으로 충분</td><td class="no">비추</td></tr>
+    <tr><td>기준 코드는 화면 없이 초기 데이터(SQL)</td><td>기존 범위 결정과 같음</td><td class="ok">동의</td></tr>
+    <tr><td>알림은 상단 바 아이콘 → 알림함 화면</td><td></td><td class="ok">동의</td></tr>
+    <tr><td>운영비 없는 건물도 마감 계속 진행</td><td>F-28 v1.1과 같음</td><td class="ok">동의</td></tr>
+  </table>
+
+  <h3>추가 제안 (넣을지 결정)</h3>
+  <table>
+    <tr><th>제안</th><th>이유</th><th>영향</th></tr>
+    <tr><td>건물에 소유주 정보 추가 (로그인 없는 데이터)</td><td>리얼코는 여러 소유주의 건물을 관리하고 보고도 소유주 단위로 함</td><td>건물에 소유주 열, 대시보드·보고서에 소유주 필터. <b>ERD 전에 결정</b></td></tr>
+    <tr><td>PM 위탁 보수를 운영비 항목에 포함</td><td>소유주 입장에서 PM 보수는 운영비라 NOI에서 빠져야 함</td><td>운영비 항목 정의만 변경</td></tr>
+  </table>
+
+  <h3>가정·범위 밖으로 문서에 적을 것</h3>
+  <table>
+    <tr><th>실무</th><th>우리 가정</th></tr>
+    <tr><td>관리비 실비 정산 (전기·수도 사용량 배분)</td><td>관리비는 계약에 정한 항목별 월 고정 금액</td></tr>
+    <tr><td>연체이자</td><td>연체는 수납률·미수로만 관리</td></tr>
+    <tr><td>임차인 유치·마케팅</td><td>범위 밖 (계약 체결 후부터 관리)</td></tr>
+    <tr><td>시설관리 (점검·민원·수리 요청)</td><td>범위 밖. 비용만 운영비로 반영</td></tr>
+    <tr><td>보증금 반환·정산</td><td>범위 밖</td></tr>
+  </table>
+  <div class="callout warn">반영하는 항목은 D-03에 변경 사유와 적용 내용을 기재해야 함.</div>
+</section>
+
+</main>
+</div>
+
+<script>
+  // 스태킹 플랜 예시 데이터 (가상)
+  var floors = [
+    { f: '5F', rooms: [
+      { no: '501', area: 120, st: 'leased', t: '(주)가나상사', rent: 480, mgmt: 96, end: '2027-11-30', due: 10, ar: 0 },
+      { no: '502', area: 80, st: 'vacant', since: '2026-09' },
+      { no: '503', area: 100, st: 'leased', t: '(주)다라테크', rent: 400, mgmt: 80, end: '2028-02-28', due: 25, ar: 480 } ] },
+    { f: '4F', rooms: [
+      { no: '401', area: 200, st: 'expiring', t: '(주)마바물산', rent: 820, mgmt: 160, end: '2027-03-31', due: 5, ar: 0 },
+      { no: '402', area: 100, st: 'vacant', since: '2026-11' } ] },
+    { f: '3F', rooms: [
+      { no: '301', area: 300, st: 'leased', t: '(주)사아홀딩스', rent: 1250, mgmt: 240, end: '2028-06-30', due: 1, ar: 0 } ] },
+    { f: '2F', rooms: [
+      { no: '201', area: 90, st: 'leased', t: '카페 자차', rent: 420, mgmt: 72, end: '2027-08-31', due: 15, ar: 0 },
+      { no: '202', area: 90, st: 'expiring', t: '카타약국', rent: 430, mgmt: 72, end: '2027-02-28', due: 15, ar: 502 },
+      { no: '203', area: 120, st: 'vacant', since: '2026-12' } ] },
+    { f: '1F', rooms: [
+      { no: '101', area: 140, st: 'leased', t: '파하편의점', rent: 900, mgmt: 110, end: '2029-01-31', due: 10, ar: 0 },
+      { no: '102', area: 160, st: 'leased', t: '가나은행 B지점', rent: 1100, mgmt: 128, end: '2028-12-31', due: 10, ar: 0 } ] }
+  ];
+  var won = function (v) { return v.toLocaleString('ko-KR') + '만원'; };
+  var label = { leased: '임대 중', vacant: '공실', expiring: '만기 예정' };
+  var box = document.getElementById('sp-floors');
+  var total = 0, empty = 0;
+  floors.forEach(function (fl) {
+    var row = document.createElement('div'); row.className = 'floor';
+    row.innerHTML = '<div class="fl">' + fl.f + '</div>';
+    var rs = document.createElement('div'); rs.className = 'rooms';
+    fl.rooms.forEach(function (r) {
+      total += r.area; if (r.st === 'vacant') empty += r.area;
+      var el = document.createElement('div');
+      el.className = 'room ' + r.st; el.style.flex = r.area;
+      el.innerHTML = '<b>' + r.no + '</b>' + (r.st === 'vacant' ? '공실' : r.t);
+      el.onclick = function () { show(r, el); };
+      rs.appendChild(el);
+    });
+    row.appendChild(rs); box.appendChild(row);
+  });
+  document.getElementById('sp-rate').textContent = '· 공실률 ' + Math.round(empty / total * 100) + '%';
+  function show(r, el) {
+    document.querySelectorAll('.room.sel').forEach(function (x) { x.classList.remove('sel'); });
+    el.classList.add('sel');
+    var p = document.getElementById('sp-panel');
+    var h = '<h5>' + r.no + '호 · ' + label[r.st] + '</h5>' +
+      '<div class="row"><span>면적</span><span>' + r.area + '㎡</span></div>';
+    if (r.st === 'vacant') {
+      h += '<div class="row"><span>공실 시작</span><span>' + r.since + '</span></div>' +
+           '<div class="act"><span>계약 등록</span></div>';
+    } else {
+      h += '<div class="row"><span>임차인</span><span>' + r.t + '</span></div>' +
+           '<div class="row"><span>계약 종료</span><span>' + r.end + '</span></div>' +
+           '<div class="row"><span>월 임대료</span><span>' + won(r.rent) + '</span></div>' +
+           '<div class="row"><span>관리비 (항목 합계)</span><span>' + won(r.mgmt) + '</span></div>' +
+           '<div class="row"><span>납부일</span><span>매월 ' + r.due + '일</span></div>' +
+           '<div class="row"><span>미수액</span><span>' + (r.ar ? won(r.ar) : '없음') + '</span></div>' +
+           '<div class="act"><span class="g">임차인 상세</span><span class="g">계약 상세</span><span class="g">거래 내역</span>' +
+           (r.st === 'expiring' ? '<span>갱신 상신</span>' : '') + '</div>';
+    }
+    p.innerHTML = h;
+  }
+
+  function toggleAll(open) { document.querySelectorAll('details.scr').forEach(function (d) { d.open = open; }); }
+
+  // 목차 강조
+  var links = document.querySelectorAll('#toc a');
+  var obs = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section').forEach(function (s) { obs.observe(s); });
+</script>
+</body>
+</html>

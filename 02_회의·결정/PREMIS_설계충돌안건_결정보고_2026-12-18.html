@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>PREMIS_설계충돌안건_결정보고_2026-12-18</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.55; margin: 0; }
+  .course { font-size: 9pt; color: #475569; margin-bottom: 6px; }
+  h1 { font-size: 21pt; margin: 0 0 12px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 4px; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 9px; vertical-align: top; text-align: left; }
+  th { background: #eef1f5; font-weight: 700; }
+  table.info { border-bottom: 3px solid #1e293b; }
+  table.info th { width: 11%; }
+  table.info td { width: 39%; }
+  table.item th { width: 15%; }
+  .summary { background: #eef1f5; border-left: 4px solid #1e293b; padding: 10px 16px 8px; margin: 18px 0 22px; }
+  .summary h3 { margin: 0 0 4px; font-size: 11pt; }
+  .summary ul { margin: 0; padding-left: 18px; }
+  h2 { font-size: 14pt; margin: 24px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #d1d5db; page-break-after: avoid; }
+  h2 .n { color: #2563eb; margin-right: 6px; }
+  h3.sub { font-size: 11pt; margin: 16px 0 4px; page-break-after: avoid; }
+  .note { font-size: 8.5pt; color: #475569; margin: 2px 0 8px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; white-space: nowrap; }
+  .hi { background: #fee2e2; color: #991b1b; }
+  .mid { background: #fef3c7; color: #92400e; }
+  .dec { background: #f0f7ff; }
+  .ask { background: #fffbeb; }
+  .num { width: 5%; text-align: center; }
+  .r { text-align: right; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f5f9; padding: 0 3px; border-radius: 3px; }
+  ol.flow { margin: 4px 0 4px; padding-left: 20px; }
+  ol.flow li { margin-bottom: 2px; }
+  table.keep { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="course">[교보DTS] 실전 SI프로젝트 기반 JAVA 풀스택 개발자 양성과정 · 최종 프로젝트</div>
+<h1>PREMIS 설계 충돌 안건 결정 보고</h1>
+
+<table class="info">
+  <tr><th>일자</th><td>2026.12.18 (금)</td><th>단계</th><td>설계 점검 (1단계 개발 진행 중)</td></tr>
+  <tr><th>팀명</th><td>최우 수상 수상 팀</td><th>프로젝트</th><td>PREMIS (Predictive Real Estate MIS)</td></tr>
+  <tr><th>팀원</th><td>백종민(조장), 김암, 김주형, 이관용</td><th>작성자</th><td>백종민</td></tr>
+  <tr><th>근거</th><td colspan="3">12/16 설계 회의 결정 안건 34건 (D-99 › 충돌처리 결정안건), D-03 v1.4 · D-07 v1.1 · D-08 v1.1</td></tr>
+</table>
+
+<div class="summary">
+  <h3>요약</h3>
+  <ul>
+    <li>화면설계서(D-04)와 DB·API 설계서(D-07·D-08)를 나눠 작성하면서 요구사항(D-03)과 어긋난 곳이 <b>34건</b> 나왔고, 12/16 설계 회의에서 모두 결정했다.</li>
+    <li>이 보고서는 그중 중요도 <b>'높음' 10건</b>(범위 5건, 청구·수납 규칙 5건)을 결정 내용 → 이유 → 구현 방식 순서로 정리했다.</li>
+    <li>결정 기준은 네 가지: 1단계 필수 기능 먼저, 이관 데이터가 막히지 않게, 외부 연동은 범위 밖, 같은 데이터·금액은 한 곳에서만 관리.</li>
+    <li>실무 기준으로 확인받고 싶은 질문은 <b>7장</b>에 모았다. 답에 따라 바뀌는 설계도 함께 적었다.</li>
+  </ul>
+</div>
+
+<h2><span class="n">1</span>프로젝트 한눈에</h2>
+<table class="item">
+  <tr><th>주제</th><td>교보리얼코 MIS (과정 주제 ②)</td></tr>
+  <tr><th>핵심 가치</th><td>건물별 NOI가 왜 바뀌었는지(공실·임대료 변동·비용 항목별) 분해하고, 다음 분기 NOI를 재계약·공실 시나리오로 전망</td></tr>
+  <tr><th>NOI 정의</th><td>임대수입 + 기타수입 − 운영비 (발생주의, 공급가액 기준). 연체는 NOI가 아니라 수납률로 관리</td></tr>
+  <tr><th>사용자·역할</th><td>당사 직원 전용 (소유주·임차인 로그인 없음). 경영진 · PM · 회계 담당 · 시스템 관리자 4개</td></tr>
+  <tr><th>범위</th><td>1단계 필수 16개(FR-01~16) · 2단계 선택 4개(FR-17~20) · 제외 3개(CAPEX, 가상계좌·은행 연동, 외부 ERP)</td></tr>
+  <tr><th>기술</th><td>Java 21 · Spring Boot(Security·Batch) · Keycloak SSO · React · PostgreSQL · Superset · AWS</td></tr>
+  <tr><th>일정</th><td>1단계 개발 ~1/7 · 2단계 ~1/21 · 통합 테스트 ~1/29 · 제출 2/1 · 발표 2/3</td></tr>
+</table>
+
+<h2><span class="n">2</span>충돌이 생긴 이유와 결정 기준</h2>
+<h3 class="sub">2-1. 안건 분포</h3>
+<table>
+  <tr><th class="num">No</th><th>분류</th><th style="width:12%">건수</th><th>대표 예</th></tr>
+  <tr><td class="num">1</td><td>범위 (무엇을 만들고 무엇을 뺄지)</td><td class="r">11</td><td>결재 대상, 관리 위탁 계약, 계정 관리</td></tr>
+  <tr><td class="num">2</td><td>규칙 (금액 계산·매칭)</td><td class="r">9</td><td>일할 계산, 원 단위 처리, 입금 매칭</td></tr>
+  <tr><td class="num">3</td><td>데이터 (컬럼·상태값)</td><td class="r">7</td><td>월마감 상태, 사업자번호 중복</td></tr>
+  <tr><td class="num">4</td><td>권한</td><td class="r">3</td><td>연락처·계좌 가리기, 역할-권한 표</td></tr>
+  <tr><td class="num">5</td><td>기타 (수치·2단계)</td><td class="r">4</td><td>로그인 잠금 횟수, 성능 목표</td></tr>
+</table>
+<p class="note">중요도: 높음 10 · 중간 10 · 낮음 14. 원인은 화면설계서가 실무 화면을 넓게 그린 반면, DB·API 설계는 요구사항 정의서 범위로 진행됐기 때문이다. 결정 결과는 D-01 v1.3, D-02 v1.2, D-03 v1.4, D-05 v1.1, D-07 v1.1, D-08 v1.1에 반영했고 D-04는 수정 중이다.</p>
+
+<h3 class="sub">2-2. 결정 기준</h3>
+<table>
+  <tr><th class="num">No</th><th style="width:30%">기준</th><th>설명</th><th style="width:20%">적용 안건</th></tr>
+  <tr><td class="num">1</td><td>1단계 필수 기능 먼저</td><td>1단계 개발 기간은 12/17~1/7 약 3주. 필수 16개 완성이 성공 기준이라, 종류·테이블이 크게 늘어나는 안은 2단계로 미루거나 뺌</td><td>결재 대상, 위탁 계약</td></tr>
+  <tr><td class="num">2</td><td>이관 데이터가 막히지 않게</td><td>레거시 엑셀(계약대장·수납대장)을 옮겨 오는 기능이 있으므로, 레거시에 없는 값을 필수로 두지 않음</td><td>계약서 스캔본</td></tr>
+  <tr><td class="num">3</td><td>외부 연동은 범위 밖</td><td>가상계좌·은행 연동, 국세청 세금계산서, 외부 ERP는 제외 범위. 대신 엑셀 업로드로 처리</td><td>입금 매칭</td></tr>
+  <tr><td class="num">4</td><td>같은 데이터·금액은 한 곳에서</td><td>계정은 Keycloak 한 곳, 임차인 부담 비용은 관리비 한 곳으로 청구. 두 군데서 관리하면 어긋나거나 두 번 청구됨</td><td>계정 관리, 운영비 청구</td></tr>
+</table>
+
+<h2><span class="n">3</span>중요도 '높음' 결정 요약</h2>
+<table>
+  <tr><th class="num">No</th><th style="width:22%">안건</th><th>결정</th><th style="width:12%">기준</th></tr>
+  <tr><td class="num">1</td><td>결재 대상 범위</td><td>계약 갱신·변경 + 월간 보고서만 결재. 신규 계약·임차인 수정은 바로 저장</td><td>1</td></tr>
+  <tr><td class="num">2</td><td>관리 위탁 계약·임대인 정보</td><td>범위 밖. 건물은 PM이 직접 등록, 소유주는 목록에서 선택</td><td>1</td></tr>
+  <tr><td class="num">3</td><td>계약서 스캔본</td><td>선택 첨부 (S3 저장, 계약에 파일 경로 1개)</td><td>2</td></tr>
+  <tr><td class="num">4</td><td>운영비 호실별 청구</td><td>범위 밖. 운영비는 NOI 계산에만, 임차인 부담분은 관리비로 청구</td><td>4</td></tr>
+  <tr><td class="num">5</td><td>계정 생성·잠금·사번</td><td>Keycloak에서 생성·역할·잠금, MIS는 조회만. 사번 = Keycloak 아이디</td><td>4</td></tr>
+  <tr><td class="num">12</td><td>일할 계산 일수</td><td>시작일·종료일 포함, 그 달 실제 일수(28~31)로 나눔</td><td>-</td></tr>
+  <tr><td class="num">13</td><td>관리비 일할 여부</td><td>임대료·관리비 모두 일할</td><td>-</td></tr>
+  <tr><td class="num">14</td><td>원 단위 처리</td><td>공급가액 원 미만 버림, 부가세 = 공급가액 × 10% 원 미만 버림</td><td>-</td></tr>
+  <tr><td class="num">15</td><td>자동 매칭 순서</td><td>항상 오래된 청구부터 배분</td><td>-</td></tr>
+  <tr><td class="num">16</td><td>입금 매칭 키·거래번호</td><td>입금자명 안의 임차인 코드(T + 5자리)로 매칭, 거래번호로 중복 업로드 방지</td><td>3</td></tr>
+</table>
+<p class="note">No는 결정 안건 시트의 번호다.</p>
+
+<h2><span class="n">4</span>범위 결정 상세</h2>
+
+<h3 class="sub">4-1. 결재 대상 범위 (No 1) <span class="badge hi">높음</span></h3>
+<table class="item">
+  <tr><th>문서 차이</th><td>D-04: 신규 계약 · 갱신·변경 · 계약 종료 · 관리 위탁 · 임차인 수정 5종 + 월간 보고서<br>D-03·D-07·D-08: 갱신·변경 + 월간 보고서, 신규 등록은 결재 없이 저장</td></tr>
+  <tr class="dec"><th>결정</th><td><b>계약 갱신·변경 + 월간 보고서만 결재.</b> 신규 계약·임차인 정보 수정은 PM이 바로 저장. 계약 종료(중도 해지)는 범위 밖 (12/10 결정)</td></tr>
+  <tr><th>이유</th><td>결재 종류마다 '승인 전 데이터'(새 임차인·건물, 수정 전후 값)를 담을 곳과 종류별 승인 처리가 따로 필요해 3주 안에 어려움. 갱신·변경은 이미 돌고 있는 청구와 NOI 전망에 바로 영향을 주므로 결재를 유지</td></tr>
+  <tr><th>구현 방식</th><td>
+    <ol class="flow">
+      <li>PM이 계약 상세에서 갱신·변경 상신: 새 조건(임대료·관리비 항목·기간·렌트프리)과 수신자(경영진 1명)를 지정 → <code>contract_change_request</code> + <code>approval</code> 생성 (API-58)</li>
+      <li>수신자로 지정된 경영진만 결재함(API-59 <code>box=received</code>)에서 승인·반려</li>
+      <li>승인되면 계약 ID는 그대로 두고 새 계약 조건(<code>contract_term</code>)을 추가 → 다음 청구부터 새 조건 적용</li>
+      <li>월간 보고서는 회계 담당이 월마감을 확정할 때 수신자를 지정해 결재 요청 (API-67)</li>
+    </ol>
+  </td></tr>
+  <tr><th>확장 여지</th><td>신규 계약도 결재가 필요하면, 임차인을 먼저 등록하고 계약만 결재하는 방식으로 <code>contract_change_request</code>에 '신규' 종류 하나만 추가하면 됨</td></tr>
+</table>
+
+<h3 class="sub">4-2. 관리 위탁 계약·임대인 정보 (No 2) <span class="badge hi">높음</span></h3>
+<table class="item">
+  <tr><th>문서 차이</th><td>D-04: 위탁 계약 등록 → 승인되면 건물·호실 생성, 임대인 계좌·관리 수수료 관리<br>D-07: 소유주(owner)는 이름·사업자번호·대표자·주소만, 위탁 계약 없음</td></tr>
+  <tr class="dec"><th>결정</th><td><b>범위 밖.</b> 건물은 PM이 직접 등록하고 소유주는 목록에서 고름. 소유주 정보는 지금 D-07 그대로</td></tr>
+  <tr><th>이유</th><td>위탁 수수료·임대인 계좌는 청구·수납·NOI 어디에도 쓰이지 않음. 소유주는 서비스 대상이 아님(D-01). 넣으면 결재 종류, 건물 생성 흐름, 계약서 파일이 함께 늘어남</td></tr>
+  <tr><th>구현 방식</th><td>건물 등록 API-17에서 소유주 선택. 위탁 계약 등록 화면(UI-16) 삭제, 건물 지도에는 소유주 이름만 표시</td></tr>
+</table>
+
+<h3 class="sub">4-3. 계약서 스캔본 (No 3) <span class="badge hi">높음</span></h3>
+<table class="item">
+  <tr><th>문서 차이</th><td>D-04: 스캔본 필수 (없으면 상신 불가) · D-07: 파일 컬럼 없음</td></tr>
+  <tr class="dec"><th>결정</th><td><b>선택 첨부.</b> 계약(<code>contract</code>)에 파일 경로 컬럼 1개, 파일은 S3에 저장</td></tr>
+  <tr><th>이유</th><td>레거시에서 옮겨 오는 계약은 스캔본이 없어서 필수로 두면 이관이 막힘</td></tr>
+  <tr><th>구현 방식</th><td><code>contract.contract_file_path</code> (VARCHAR 500, 빈값 허용). 업로드 <code>POST /api/contracts/{contractId}/file</code> (API-85). 이관 계약은 빈값</td></tr>
+</table>
+
+<h3 class="sub">4-4. 운영비 호실별 청구 (No 4) <span class="badge hi">높음</span></h3>
+<table class="item">
+  <tr><th>문서 차이</th><td>D-04: 건물 운영비를 호실 면적 비율로 나눠 임차인에게 청구, 공실분은 임대인 부담<br>D-03·D-07: 운영비는 건물·월·항목 단위로 NOI 계산에만 사용, 청구는 임대료·관리비만</td></tr>
+  <tr class="dec"><th>결정</th><td><b>범위 밖.</b> 운영비는 건물 단위로 NOI 계산에만 쓰고, 임차인이 부담하는 비용은 관리비 항목으로 청구</td></tr>
+  <tr><th>이유</th><td>관리비(청소·경비·전기 등)가 이미 임차인이 내는 운영비라, 운영비를 다시 배분 청구하면 같은 비용을 두 번 받게 됨. 면적 배분 규칙·공실분 처리·청구 시점도 새로 정해야 함</td></tr>
+  <tr><th>구현 방식</th><td>
+    <ol class="flow">
+      <li>회계 담당이 건물별 월 운영비 엑셀 업로드 (API-09 → API-46) → <code>expense_entry</code> (건물 필수)</li>
+      <li>청구는 계약별 관리비 항목·금액으로: 청구 1건 = 임대료 1줄 + 관리비 항목별 줄</li>
+      <li>NOI = 임대수입(임대료·관리비) + 기타수입 − 운영비</li>
+    </ol>
+  </td></tr>
+</table>
+
+<h3 class="sub">4-5. 계정 생성·잠금·사번 (No 5) <span class="badge hi">높음</span></h3>
+<table class="item">
+  <tr><th>문서 차이</th><td>D-04: MIS 화면에서 계정 생성·초기 비밀번호·잠금, 계정별 권한 토글<br>D-03·D-08: 계정·역할은 Keycloak 콘솔, MIS는 조회만 (로그인 때 동기화)</td></tr>
+  <tr class="dec"><th>결정</th><td><b>Keycloak에서 생성·역할·잠금, MIS는 조회만.</b> 사번 = Keycloak 아이디. 권한은 역할별로 코드에 고정 (계정별 토글 없음)</td></tr>
+  <tr><th>이유</th><td>SSO 구조상 계정 원본은 Keycloak 한 곳이어야 어긋나지 않음. 잠긴 계정은 로그인을 못 해 MIS가 동기화로 잠금 상태를 알 수 없음. 역할별 고정 권한(F-04)과 계정별 토글은 맞지 않음</td></tr>
+  <tr><th>구현 방식</th><td>
+    <ol class="flow">
+      <li>로그인하면 토큰의 사용자 정보(sub, 아이디, 이름, 이메일, 역할)로 <code>user_account</code>를 만들거나 갱신 (구현 완료)</li>
+      <li>사번 규칙: 입사년도 2자리 + 순번 4자리 (예: <code>170001</code>), <code>user_account.username</code>에 저장</li>
+      <li>로그인 5회 실패 시 잠금 (Keycloak 설정), 해제는 시스템 관리자가 Keycloak에서</li>
+      <li>MIS 사용자 화면은 조회 전용 (사번·이름·이메일·역할·사용 여부·최근 로그인, API-03). 역할-권한 표는 D-08 API 목록의 권한 열을 그대로 씀</li>
+    </ol>
+  </td></tr>
+</table>
+
+<h2><span class="n">5</span>청구 금액 계산 규칙 (No 12·13·14) <span class="badge hi">높음</span></h2>
+<table class="item">
+  <tr><th>문서 차이</th><td>12/15 업무 규칙 결정표에서 일할 계산의 일수 기준, 관리비 일할 여부, 원 단위 처리를 미정으로 남김</td></tr>
+  <tr class="dec"><th>결정</th><td>
+    ① 일할 = <b>시작일·종료일 포함, 그 달 실제 일수(28~31일)로 나눔</b><br>
+    ② <b>임대료·관리비 모두</b> 일할 (입주 전·퇴거 후 관리비를 받지 않음)<br>
+    ③ 공급가액 <b>원 미만 버림</b>, 부가세 = 공급가액 × 10% <b>원 미만 버림</b> (과세 항목만)
+  </td></tr>
+  <tr><th>이유</th><td>결정표 예시(4/16 시작, 300만 × 15/30 = 150만)와 같은 방식. 계산 로직 하나로 임대료·관리비 처리. 버림은 임차인에게 더 받는 쪽으로 틀리지 않음</td></tr>
+  <tr><th>함께 적용하는 규칙</th><td>렌트프리 기간 임대료 0 · 납부기한은 청구월 말일 · 부가세 포함 청구, NOI는 공급가액 (12/15 결정)</td></tr>
+</table>
+
+<h3 class="sub">5-1. 계산 예시 (월 임대료 3,000,000원, 관리비 500,000원, 모두 과세)</h3>
+<table class="keep">
+  <tr><th class="num">No</th><th style="width:24%">경우</th><th style="width:15%">일수</th><th class="r">임대료 공급가액</th><th class="r">관리비 공급가액</th><th class="r">부가세</th></tr>
+  <tr><td class="num">1</td><td>2027-04-16 입주 (4월 30일)</td><td>16~30일 = 15일</td><td class="r">3,000,000 × 15/30<br>= 1,500,000</td><td class="r">500,000 × 15/30<br>= 250,000</td><td class="r">150,000 + 25,000</td></tr>
+  <tr><td class="num">2</td><td>2027-02-10 입주 (2월 28일)</td><td>10~28일 = 19일</td><td class="r">2,035,714.28…<br>→ 2,035,714</td><td class="r">339,285.71…<br>→ 339,285</td><td class="r">203,571 + 33,928</td></tr>
+  <tr><td class="num">3</td><td>2027-03-20 종료 (3월 31일)</td><td>1~20일 = 20일</td><td class="r">1,935,483.87…<br>→ 1,935,483</td><td class="r">322,580.64…<br>→ 322,580</td><td class="r">193,548 + 32,258</td></tr>
+</table>
+<p class="note">구현: 월 청구 배치에서 계약 기간과 청구월이 겹치는 일수를 구해 청구 줄(임대료 1줄, 관리비 항목별 줄)마다 공급가액·부가세를 계산한다. 금액은 BigDecimal, 버림은 RoundingMode.DOWN. 부가세는 관리비 항목의 과세 여부(<code>mgmt_fee_item.is_taxable</code>)가 true인 줄만.</p>
+
+<h2><span class="n">6</span>수납 매칭 (No 15·16, 관련 No 17·19) <span class="badge hi">높음</span></h2>
+<table class="item">
+  <tr><th>문서 차이</th><td>D-04: 은행 엑셀 열 입금일·입금자·금액, 입금자와 금액으로 후보 찾기, 거래번호 없음<br>D-07·D-03: 임차인 코드 + 금액으로 매칭, 은행 거래번호로 중복 방지. 금액이 같은 청구 먼저인지 오래된 순인지 미정</td></tr>
+  <tr class="dec"><th>결정</th><td>
+    ① 임차인이 입금자명에 <b>임차인 코드</b>를 적음 (예: <code>T00012 상호</code>). 업로드할 때 입금자명에서 코드를 찾아 매칭 (No 16)<br>
+    ② 은행 엑셀에 <b>거래번호</b> 열 유지 → 같은 파일을 두 번 올려도 이중 수납 없음 (No 16)<br>
+    ③ 자동 매칭은 <b>항상 오래된 청구부터</b> 배분 (No 15)<br>
+    ④ 초과 입금은 <b>입금 잔액</b>으로 두고 회계 담당이 수동 배분, 선수금 계정 없음 (No 17)<br>
+    ⑤ 임차인 코드는 등록할 때 <b>T + 5자리 자동 부여</b>, 레거시 코드는 그대로 (No 19)
+  </td></tr>
+  <tr><th>이유</th><td>가상계좌·은행 연동은 제외 범위라 통장 내역의 입금자명이 유일한 단서. 상호로 비교하면 표기 차이·같은 이름 때문에 잘못 매칭됨. 오래된 순은 12/15 업무 규칙 그대로라 예외가 없고, 다른 달로 넣어야 하면 수동 매칭으로 바꿈</td></tr>
+  <tr><th>구현 흐름</th><td>
+    <ol class="flow">
+      <li>회계 담당이 은행 거래내역 엑셀 업로드 (열: 입금일 · 입금자명 · 금액 · 거래번호) → API-09 → API-39</li>
+      <li>이미 들어온 거래번호는 넣지 않음</li>
+      <li>입금자명에서 <code>T</code> + 숫자 5자리를 찾아 <code>bank_deposit.tenant_code_raw</code>에 저장</li>
+      <li>코드가 있으면 그 임차인의 미수 청구에 오래된 순으로 자동 배분 (<code>payment_allocation</code>)</li>
+      <li>남은 금액 = 입금 잔액 (입금액 − 배분 합계), 화면에 표시</li>
+      <li>코드를 못 찾으면 미매칭으로 남기고, 회계 담당이 후보(API-41)를 보고 여러 청구를 골라 배분 (API-42, 이때도 오래된 순)</li>
+    </ol>
+  </td></tr>
+</table>
+<h3 class="sub">6-1. 매칭 순서 예시 (No 15)</h3>
+<table>
+  <tr><th style="width:30%">상황</th><th>금액이 같은 청구 먼저 (선택 안 함)</th><th>항상 오래된 순 (결정)</th></tr>
+  <tr><td>11월 미수 100만, 12월 미수 50만, 50만 입금</td><td>12월 완납, 11월 100만 남음</td><td>11월에 50만 배분 → 11월 50만 · 12월 50만 남음</td></tr>
+</table>
+
+<h2><span class="n">7</span>실무 기준으로 확인받고 싶은 질문</h2>
+<table>
+  <tr><th class="num">No</th><th>질문</th><th style="width:11%">관련</th><th style="width:34%">답에 따라 바뀌는 것</th></tr>
+  <tr class="ask"><td class="num">1</td><td>은행 거래내역 엑셀에 거래마다 고유한 거래번호가 실제로 나오나요?</td><td>No 16</td><td>없으면 입금일시·금액·입금자명·잔액 조합으로 중복을 판단하도록 바꿈</td></tr>
+  <tr class="ask"><td class="num">2</td><td>가상계좌 없이 입금자명에 임차인 코드를 적게 하는 방식이 실무에서 통하나요? 실제로는 어떻게 입금자를 구분하나요?</td><td>No 16</td><td>통하지 않으면 매칭 키를 다시 정함 (임차인 계좌번호 등)</td></tr>
+  <tr class="ask"><td class="num">3</td><td>일할 계산은 실제 일수와 30일 고정 중 어느 쪽을 쓰나요?</td><td>No 12</td><td>계산 함수의 분모 한 곳</td></tr>
+  <tr class="ask"><td class="num">4</td><td>부가세 원 미만 처리를 청구 줄(항목)마다 하나요, 청구서 합계에서 한 번 하나요?</td><td>No 14</td><td>합계 기준이면 부가세를 청구 단위로 계산</td></tr>
+  <tr class="ask"><td class="num">5</td><td>같은 달 청구 안에서 일부만 입금되면 임대료와 관리비 중 무엇을 먼저 채우나요?</td><td>No 15</td><td>청구 줄 단위 배분 순서 규칙 추가</td></tr>
+  <tr class="ask"><td class="num">6</td><td>신규 임대차 계약도 결재를 거치나요? 결재선은 PM → 경영진 1단계로 충분한가요?</td><td>No 1</td><td>필요하면 결재 종류에 '신규' 추가 (4-1 확장 여지)</td></tr>
+  <tr class="ask"><td class="num">7</td><td>관리비 외에 전기·수도 같은 실비를 면적·사용량으로 나눠 따로 청구하나요?</td><td>No 4</td><td>그렇다면 관리비 항목 하나로 매달 금액을 바꿔 넣는 방식으로 충분한지 검토</td></tr>
+  <tr class="ask"><td class="num">8</td><td>사내 계정 원본이 인사 시스템이나 AD인가요? 계정별 예외 권한이 실무에 필요한가요?</td><td>No 5</td><td>Keycloak 연동 방식 설명 보강, 예외 권한은 지금 범위 밖</td></tr>
+  <tr class="ask"><td class="num">9</td><td>계약서 원본을 관리하는 문서 시스템이 따로 있나요?</td><td>No 3</td><td>있으면 파일 대신 링크만 저장</td></tr>
+</table>
+
+<h2><span class="n">8</span>참고: 중요도 '중간' 결정</h2>
+<table>
+  <tr><th class="num">No</th><th style="width:24%">안건</th><th>결정</th></tr>
+  <tr><td class="num">6</td><td>결재 수신자 지정</td><td>상신할 때 경영진 1명 지정, 그 사람만 승인·반려 (<code>approval.assignee_id</code>)</td></tr>
+  <tr><td class="num">7</td><td>홈 위젯 편집</td><td>역할별 기본 위젯 + 넣고 빼기·순서만 (크기·자유 배치 없음)</td></tr>
+  <tr><td class="num">8</td><td>미수 독촉 기록</td><td>2단계 연체 알림(FR-20)과 함께</td></tr>
+  <tr><td class="num">9</td><td>만기 대응 상태</td><td>계약에 상태 컬럼 1개 (기록 전·갱신 예정·종료 예정·신규 예정), NOI 전망 근거로 사용</td></tr>
+  <tr><td class="num">18</td><td>월마감 자동 실행일</td><td>매월 5일 자동 계산, 확정은 회계 담당이 결과를 보고 직접</td></tr>
+  <tr><td class="num">21</td><td>월마감 상태</td><td>계산 전 · 확인 대기 · 확정 3단계. 확정 취소 사유는 감사 로그(<code>audit_log</code>)에 기록</td></tr>
+  <tr><td class="num">22</td><td>건물 없는 공통 전표</td><td>없음. 전표는 청구·수납·운영비에서만 생기고 모두 건물이 있음</td></tr>
+  <tr><td class="num">28</td><td>연락처·계좌 가리기</td><td>회계 모두 원문, PM 연락처만 원문, 경영진 모두 가림</td></tr>
+  <tr><td class="num">30</td><td>역할-권한 표</td><td>D-08 API 목록의 권한 열을 그대로 역할-권한 표로 사용, 코드에 고정</td></tr>
+</table>
+
+</body>
+</html>
