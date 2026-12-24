@@ -1,6 +1,7 @@
 ﻿# /api/me 확인 스크립트 (로컬 테스트 전용)
 # 하는 일: Keycloak에서 토큰 받기 -> 토큰 내용 요약 -> /api/me 호출 -> 결과 판정
 # 실행 예: powershell -ExecutionPolicy Bypass -File ".\me-test.ps1" -Username p0001
+#     맥: pwsh -File ./me-test.ps1 -Username p0001
 param(
     [string]$Username,
     [switch]$NoToken,
@@ -65,7 +66,7 @@ if ($FakeToken) {
 
 if (-not $Username) { $Username = Read-Host "사번(예: p0001)" }
 $secure = Read-Host "비밀번호" -AsSecureString
-$password = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+$password = (New-Object System.Net.NetworkCredential('', $secure)).Password
 
 # 1. 토큰 받기
 Write-Host ""

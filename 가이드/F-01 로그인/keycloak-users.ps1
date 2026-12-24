@@ -4,6 +4,7 @@
 #     - 더미 10명의 id는 공용 DB user_account.keycloak_sub 값 그대로 → 로그인하면 더미 행과 연결됨
 #  3) 만든 결과를 다시 읽어 id·역할을 확인한다
 # 사용: powershell -ExecutionPolicy Bypass -File .\keycloak-users.ps1
+#   맥: pwsh -File ./keycloak-users.ps1
 param(
     [string]$KeycloakUrl = "http://localhost:8180",
     [string]$Realm = "premis",
@@ -36,8 +37,7 @@ $oldUsers = @("e0001", "p0001", "a0001", "s0001", "n0001", "l0001")
 if (-not $TestPassword) {
     $TestPassword = Read-Host "테스트 비밀번호 (realm 내보내기 때와 같은 값)" -AsSecureString
 }
-$plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
-    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($TestPassword))
+$plain = (New-Object System.Net.NetworkCredential('', $TestPassword)).Password
 if ([string]::IsNullOrEmpty($plain)) {
     Write-Host "[실패] 비밀번호가 비어 있습니다." -ForegroundColor Red
     exit 1

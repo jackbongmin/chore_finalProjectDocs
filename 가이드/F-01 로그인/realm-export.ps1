@@ -4,11 +4,12 @@
 # 왜 필요한가: kc.sh export는 Keycloak이 켜져 있으면 DB 잠금으로 실패하고,
 #              관리 콘솔의 Partial export에는 사용자가 빠진다.
 # 실행 예: powershell -ExecutionPolicy Bypass -File .\realm-export.ps1
+#     맥: pwsh -File ./realm-export.ps1
 
 param(
     [string]$KeycloakUrl = "http://localhost:8180",
     [string]$Realm = "premis",
-    [string]$OutFile = "C:\Users\Jackbongmin\Documents\GitHub\PREMIS\infra\keycloak\realm-premis.json",
+    [string]$OutFile = (Join-Path $HOME "Documents/GitHub/PREMIS/infra/keycloak/realm-premis.json"),
     [System.Security.SecureString]$TestPassword
 )
 
@@ -42,7 +43,7 @@ if (-not $TestPassword) {
     Write-Host "    이 비밀번호는 저장소 파일에 그대로 들어갑니다. 다른 곳에서 쓰는 비밀번호는 넣지 마세요."
     $TestPassword = Read-Host "    테스트 비밀번호" -AsSecureString
 }
-$plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($TestPassword))
+$plain = (New-Object System.Net.NetworkCredential('', $TestPassword)).Password
 if ([string]::IsNullOrWhiteSpace($plain)) {
     Write-Host "[실패] 비밀번호가 비어 있습니다." -ForegroundColor Red
     exit 1
