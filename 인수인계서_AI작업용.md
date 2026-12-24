@@ -24,7 +24,7 @@
 
 | 위치 | 역할 | AI 권한 |
 |---|---|---|
-| `C:\Users\Jackbongmin\Desktop\최종프로젝트 문서 폴더` (이 폴더) | 문서·가이드·기록 작업 공간. AI 설정 폴더(`.claude/`, `.codex/`, `AGENTS.md`) 허용 | 읽기·쓰기 |
+| `C:\Users\Jackbongmin\Documents\GitHub\chore_finalProjectDocs` (이 폴더) | 문서·가이드·기록 작업 공간. AI 설정 폴더(`.claude/`, `.codex/`, `AGENTS.md`) 허용 | 읽기·쓰기 |
 | `C:\Users\Jackbongmin\Documents\GitHub\PREMIS` | 팀 GitHub 저장소 로컬 클론. 결과물(코드)만 들어가는 곳 | **읽기만** (코드는 사용자가 가이드를 보고 직접 넣는다) |
 | Drive 1조 산출물 폴더 https://drive.google.com/drive/folders/1rcjAsxmEtIAD7Czr5l9Xu1StzKirdLVp | 팀 산출물(D-01~D-99) 관리 | **읽기만**, 요청 시에만 업로드·수정 |
 | Drive 타팀·양식 폴더 https://drive.google.com/drive/folders/11fqIyHtVglBlpQd33dbq1OwcqiU_f3rf | 타팀 자료, 강사 배포 양식 | **읽기만**, 요청 시에만 |
@@ -41,8 +41,17 @@ Drive 산출물 루트 아래 문서별 폴더 ID: D-01 `1iXBG4qu8BF3xkXQ4z-x8yS
 
 ### 1-3. Orca 연결 시 주의
 
-- Orca에는 **이 문서 폴더를 폴더 컨텍스트로** 연결한다. PREMIS 저장소를 Orca 저장소로 등록하거나 그 안에 worktree를 만들지 않는다 (worktree·에이전트 설정 파일이 저장소 쪽에 생길 수 있음).
+- Orca에는 **이 문서 폴더(`C:\Users\Jackbongmin\Documents\GitHub\chore_finalProjectDocs`)를 폴더 컨텍스트로** 연결한다. PREMIS 저장소를 Orca 저장소로 등록하거나 그 안에 worktree를 만들지 않는다 (worktree·에이전트 설정 파일이 저장소 쪽에 생길 수 있음).
 - 에이전트가 PREMIS 코드를 봐야 할 때는 절대 경로로 **읽기만** 한다.
+- 이 문서 폴더에도 worktree를 만들지 않는다. `.claude/`는 git에 안 올라가서 worktree에는 규칙 파일이 빠진다.
+
+### 1-4. 문서 폴더 위치 변경과 git (2026-12-24)
+
+- 예전 위치 `C:\Users\Jackbongmin\Desktop\최종프로젝트 문서 폴더`에서 지금 위치로 옮겼다. 앞으로 읽기·쓰기는 모두 지금 위치에서만 한다. 예전 폴더의 파일은 고치지 않는다.
+- 지금 폴더는 git 저장소다 (원격 `jackbongmin/chore_finalProjectDocs`, 사용자 개인 저장소, 브랜치 `main`). 팀 저장소 PREMIS와는 별개이고, PREMIS 규칙(1장·2장)은 그대로다.
+- 커밋은 사용자가 요청할 때만 하고 push는 사용자가 직접 한다. 커밋 메시지에도 AI 표기를 넣지 않는다.
+- 12/24 확인 때 이 저장소는 로그인 없이 볼 수 있는 공개 상태였다. 비밀값은 절대 적지 않는다 (8장).
+- `.claude/`는 사용자 전역 gitignore(`C:\Users\Jackbongmin\.gitignore_global`)에 걸려 GitHub에 안 올라간다. `AGENTS.md`, 이 문서, `작업기록/`은 올라간다.
 
 ---
 
@@ -78,7 +87,7 @@ git log --all --format=%B | Select-String -Pattern 'co-authored|claude|chatgpt|c
 
 - 커밋 메시지: 팀 형식 `타입: 내용` (feat, fix, refactor, docs, style, test, chore, add)만. 꼬리말 금지.
 - 코드 주석: "AI", "생성됨", 장황한 설명형 주석, 이모지 금지. 가이드의 `★추가`·`★변경`·`[전체 교체]` 표시는 붙여 넣은 뒤 지운다.
-- 남기는 주석은 사용자 양식뿐: Java 클래스 `package` 아래 `/* MMDD_백종민_한 줄 설명 */`.
+- 남기는 주석은 사용자 양식뿐: Java 클래스 `package` 아래 `/* MMDD_백종민_무엇을 하는 무엇 추가 */`. 한 줄만 읽어도 무엇을 추가했는지 알 수 있게 쉬운 말로 쓴다 (예: `PM이 결재로 올린 새 계약 조건을 저장하는 엔티티 추가`). 자세한 규칙은 `.claude/CLAUDE.md`.
 - 팀 산출물(시트·노션·Drive 문서)에도 "Claude 추정", "AI 검토" 같은 문구 금지.
 
 ---
@@ -89,7 +98,7 @@ git log --all --format=%B | Select-String -Pattern 'co-authored|claude|chatgpt|c
 
 1. 독자는 처음 해 보는 초보자. **개념 먼저** → 클릭·명령 단위 → 단계마다 "확인" 기준.
 2. 문서 앞쪽에 ① 표시 규칙 표 ② 바꿀 파일 표(No · 전체 경로 · 역할 · 표시) ③ 폴더 트리 ④ IntelliJ에서 찾는 법(Ctrl + Shift + N).
-3. 파일은 항상 **저장소 루트 기준 전체 경로** (예: `backend/src/main/resources/application.yml`). 섹션 시작에 `📁 전체 경로`, 코드 블록 첫 줄 주석에도.
+3. 파일은 항상 **저장소 루트 기준 전체 경로** (예: `backend/src/main/resources/application.yml`). 제목 바로 아래에 `📁 전체 경로`로 쓰고, 코드 블록 안에는 경로를 적지 않는다.
 4. 코드 블록 표시: `[전체 교체]` `[새 파일]` `[일부 수정]` + 줄 끝 `★추가` `★변경(원래 값)`, 여러 줄은 `★추가 (여기부터)/(여기까지)`. 주석 기호 Java·Gradle `//`, YAML·Shell `#`, XML·HTML `<!-- -->`.
 5. 새 파일은 어느 폴더에서 우클릭해 만드는지까지. 명령은 `cd 전체 경로`부터.
 6. 테스트 메서드 이름은 영어 `대상_결과_조건` (예: `me_returns401_whenNoToken`) + 위에 `// 한글 설명`.
@@ -103,7 +112,7 @@ git log --all --format=%B | Select-String -Pattern 'co-authored|claude|chatgpt|c
 새 파일은 아래 폴더 중 맞는 곳에 넣는다. 루트에는 AI 설정과 이 문서만 둔다.
 
 ```
-최종프로젝트 문서 폴더/
+chore_finalProjectDocs/
 ├─ .claude/                 AI 설정 (Claude)
 ├─ AGENTS.md                AI 설정 (Codex) — 이 문서를 가리키는 한 줄
 ├─ 인수인계서_AI작업용.md
@@ -210,6 +219,8 @@ git log --all --format=%B | Select-String -Pattern 'co-authored|claude|chatgpt|c
 - 저장소: 브랜치 `main` / `develop` / `feature/...` (노션에는 `dev`로 적혀 있으나 실제는 `develop`). 현재 사용자 브랜치 `feature/FR-14/login` — Keycloak 토큰 검증·역할 변환, `GET /api/me` 구현됨. 원격에 `feature/noi`(건물별 월간 KPI·NOI 증감) 병합됨.
 - 사용자 담당: F-01 로그인(SSO, Keycloak) → 이후 프론트 디자인. 가이드 `가이드/F-01 로그인/` 진행 중.
 - 결정·규칙 원본: Notion PREMIS 홈 https://app.notion.com/p/429c9dbbf2a8800f85e7d10ab2cf33d7 (회의록, 컨벤션, ERD·DB 설계), 12/16 결정 안건 시트 `1dwfN4CyB2YNIKkdHsIUS5Y0rqAxs3lmmdhLaONx5igA`.
+- **기획 변경 (12/21~)**: 12/18 멘토링 뒤 위탁 관리 → 전대(마스터리스) 구조로 바꾸기로 함(리얼코가 임대인에게 월 고정 지급, 임차인에게 다시 임대). NOI 기능 유지, 계약별 가상계좌 방향. 회의안 시트 `1NUiuBL7GaAkbq-bY-YGOR6lpkNQcmBF4P1Q1FugbIrQ` (내 드라이브 루트, 12/16 시트와 같은 양식: 결정 안건 25건·문서별 수정 36건·멘토 확인 질문 9개). 회의 결정 전까지 산출물은 고치지 않음. 12/21 확인한 최신본: D-04 v1.3(파일명 v.1.2), D-07 v1.2, D-08 v1.3.
+- **기획 변경 반영본 (12/21, 조장 담당분)**: 새 파일로 만든 뒤 12/21 사용자 요청으로 1조 산출물 문서별 폴더(D-01·D-02·D-03)로 옮김 (같은 폴더의 이전 버전은 그대로). D-03 v1.5 `12yJXCkpQvBDsA38j6FaCqvpDWWQhbCZnakRtFtl1v9I` (용어 정의·추적표 탭 추가), D-02 v1.3 `1tfhK6YeLBlbHNGNkBSMeuLbF2HHBFprHo0yFrO4NLdk`, D-01 v1.4 docx `1Jvqf8ILWNEKTn0AY5okGzj0p5wdj2Swk` (로컬 `01_산출물_사본/`에도 있음). 새 번호는 F-45~F-51, FR-21(2단계 OCR).
 
 ---
 
@@ -235,3 +246,4 @@ git log --all --format=%B | Select-String -Pattern 'co-authored|claude|chatgpt|c
 | 3 | `트러블슈팅/00_목록.md`, `성능개선/00_목록.md`, `작업기록/작업로그.md` 빈 틀 만들기 | 완료 (12/17) |
 | 4 | F-01 로그인 가이드 이어서 (Superset SSO, 로그아웃, 테스트) | 진행 중 |
 | 5 | 부하 테스트 도구 결정되면 6-3에 기록, F-01·NOI 첫 구현 상태에서 기준 성능 측정 | 대기 |
+| 6 | 기획 변경 회의 결정 → 회의안 시트 '문서별 수정' 탭대로 D-01~08 반영 (12/28 멘토링 전) | 결정 완료 (12/21, Drive 시트 `1bN2zb6UC60OBMYSh3pNDLEEt92z6Rdg4tlJfPTvFYX4`). D-04, D-07·D-08 담당 인수인계서 작성 (`02_회의·결정/*_기획변경_인수인계_2026-12-21.md`, 2장 공통 기준이 두 문서에 똑같음). D-01 v1.4·D-02 v1.3·D-03 v1.5 새 파일 완료 (12/21, 7장 ID). 남은 것: D-08 FR 열의 FR-10에 API-33 추가(담당 김주형·이관용에게 알림), 유스케이스 다이어그램 그림 속 UC-10 글자 수동 수정, 이관 처리 권한 결정, D-05·소개서 전대 구조 반영 |
