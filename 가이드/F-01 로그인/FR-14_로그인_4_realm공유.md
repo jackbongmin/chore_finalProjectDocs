@@ -155,7 +155,7 @@ docker ps --filter name=premis-keycloak
 ## 2. 내보내기
 
 ```powershell
-cd "C:\Users\Jackbongmin\Desktop\최종프로젝트 문서 폴더\가이드\F-01 로그인"
+cd "C:\Users\Jackbongmin\Documents\GitHub\chore_finalProjectDocs\가이드\F-01 로그인"
 ```
 
 ```powershell
@@ -218,7 +218,7 @@ docker logs premis-keycloak-check | Select-String "imported"
 ### 3-2. 토큰 받아 보기
 
 ```powershell
-cd "C:\Users\Jackbongmin\Desktop\최종프로젝트 문서 폴더\가이드\F-01 로그인"
+cd "C:\Users\Jackbongmin\Documents\GitHub\chore_finalProjectDocs\가이드\F-01 로그인"
 ```
 
 ```powershell
