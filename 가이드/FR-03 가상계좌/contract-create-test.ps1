@@ -1,11 +1,13 @@
 ﻿# 신규 계약 등록 API 확인 스크립트 (로컬 테스트 전용)
-# 하는 일: Keycloak에서 토큰 받기 -> 신규 계약 등록(API-33) 호출 -> 결과 출력
+# 하는 일: Keycloak에서 토큰 받기 -> 신규 계약 등록(API-33) 또는 재상신(API-63) 호출 -> 결과 출력
 # 실행 예: powershell -ExecutionPolicy Bypass -File ".\contract-create-test.ps1" -Username 170001 -UnitId 12 -TenantId 3 -Start 2027-01-01 -End 2027-12-31 -Rent 1000000 -Items "1=100000" -AssigneeId 2
+# 재상신은 -UnitId, -TenantId 대신 반려된 결재 번호를 넣는다: -ResubmitId 15
 # 맥: pwsh ./contract-create-test.ps1 -Username 170001 ... (뒤는 같음)
 param(
     [Parameter(Mandatory = $true)][string]$Username,
-    [Parameter(Mandatory = $true)][long]$UnitId,
-    [Parameter(Mandatory = $true)][long]$TenantId,
+    [long]$UnitId,
+    [long]$TenantId,
+    [long]$ResubmitId,
     [Parameter(Mandatory = $true)][string]$Start,
     [Parameter(Mandatory = $true)][string]$End,
     [Parameter(Mandatory = $true)][long]$Rent,
@@ -31,6 +33,14 @@ function Read-Failure($err) {
     return @{ Code = [int]$resp.StatusCode; Body = $body }
 }
 
+$isNew = $UnitId -and $TenantId -and -not $ResubmitId
+$isResubmit = $ResubmitId -and -not $UnitId -and -not $TenantId
+if (-not $isNew -and -not $isResubmit) {
+    Write-Host "[실패] 처음 등록할 때는 -UnitId와 -TenantId, 다시 올릴 때는 -ResubmitId만 넣으세요." -ForegroundColor Red
+    exit 1
+}
+$path = if ($isResubmit) { "/api/approvals/$ResubmitId/resubmit" } else { "/api/contracts" }
+
 $secure = Read-Host "$Username 비밀번호" -AsSecureString
 $password = (New-Object System.Net.NetworkCredential('', $secure)).Password
 
@@ -49,14 +59,15 @@ $mgmtItems = @($Items -split ',' | Where-Object { $_.Trim() } | ForEach-Object {
     @{ itemId = [long]$pair[0]; amount = [long]$pair[1] }
 })
 $body = @{
-    unitId = $UnitId; tenantId = $TenantId; deposit = $Deposit; startDate = $Start; endDate = $End; rent = $Rent
+    deposit = $Deposit; startDate = $Start; endDate = $End; rent = $Rent
     mgmtItems = $mgmtItems; assigneeId = $AssigneeId
 }
+if ($isNew) { $body.unitId = $UnitId; $body.tenantId = $TenantId }
 if ($FreeStart) { $body.rentFreeStart = $FreeStart }
 if ($FreeEnd) { $body.rentFreeEnd = $FreeEnd }
 
 $request = @{
-    Uri = "$Server/api/contracts"
+    Uri = "$Server$path"
     Method = 'Post'
     Headers = @{ Authorization = "Bearer $($token.access_token)" }
     Body = [Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Depth 4))
